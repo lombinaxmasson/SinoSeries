@@ -22,6 +22,9 @@
             "games.moegirl.sinocraft.sinodeco.fabric.SinoDecoFabricClient"
         ]
     },
+    "mixins": [
+        "sinodeco-fabric.mixins.json"
+    ],
     "depends": {
         "java": "${fabric_java_version_range}",
         "minecraft": "${fabric_minecraft_version_range}",
