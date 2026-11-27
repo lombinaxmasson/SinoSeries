@@ -17,6 +17,9 @@
     "entrypoints": {
         "main": [
             "games.moegirl.sinocraft.sinodeco.fabric.SinoDecoFabric"
+        ],
+        "client": [
+            "games.moegirl.sinocraft.sinodeco.fabric.SinoDecoFabricClient"
         ]
     },
     "depends": {
