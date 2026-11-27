@@ -67,7 +67,7 @@ public abstract class AbstractWidgetMenu extends AbstractContainerMenu {
         SlotsEntry slots = (SlotsEntry) widgets.getWidget(name);
         for (int i = 0; i < slots.slotCount(); i++) {
             SlotEntry slotEntry = slots.getSlot(i);
-            var Strategy = blocked.contains(i) ? SlotStrategy.blockAll() : defaultStrategy;
+            var Strategy = blocked.contains(beginIndex + i) ? SlotStrategy.blockAll() : defaultStrategy;
             addSlotInternal(Strategy, container, beginIndex + i, slotEntry.getX(), slotEntry.getY());
         }
     }

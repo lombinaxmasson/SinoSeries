@@ -25,7 +25,7 @@ public class TabItemGenerator implements CreativeModeTab.DisplayItemsGenerator {
      * 用于向 MC 注册该添加器
      */
     @Override
-    public void accept(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
+    public synchronized void accept(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
         items.forEach(sup -> output.accept(sup.get()));
     }
 

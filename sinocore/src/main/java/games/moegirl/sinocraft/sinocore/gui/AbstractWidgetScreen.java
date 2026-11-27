@@ -106,7 +106,7 @@ public class AbstractWidgetScreen<T extends AbstractWidgetMenu> extends Abstract
         int tx = entry.getX();
         int ty = entry.getY();
         if (entry.isCenter()) {
-            tx += font.width(text) / 2;
+            tx -= font.width(text) / 2;
         }
         guiGraphics.drawString(font, text, tx, ty, entry.getColor(), entry.hasShadow());
     }

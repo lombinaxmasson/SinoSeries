@@ -25,7 +25,7 @@ public class RegistryManager {
     // Map<String modId, Map<ResourceKey<?> registryId, List<IRegistrable<?>> registries>>
     private static final Map<String, Map<ResourceKey<?>, List<IRegistryBase<?>>>> REGISTRIES = new ConcurrentHashMap<>();
 
-    private static final Map<String, List<IScreenRegistry>> SCREEN_MAP = new HashMap<>();
+    private static final Map<String, List<IScreenRegistry>> SCREEN_MAP = new ConcurrentHashMap<>();
     private static final Map<String, List<ICommandRegistry>> COMMAND_MAP = new ConcurrentHashMap<>();
 
     private static <T, U extends IRegistryBase<T>> U appendRegistry(String modId, ResourceKey<Registry<T>> key, U registry) {
@@ -42,7 +42,7 @@ public class RegistryManager {
     }
 
     @SuppressWarnings("unchecked")
-    public static <T, U extends IRegistryBase<T>> List<U> getRegistries(String modId, ResourceKey<Registry<T>> key) {
+    public synchronized static <T, U extends IRegistryBase<T>> List<U> getRegistries(String modId, ResourceKey<Registry<T>> key) {
         if (!REGISTRIES.containsKey(modId)) {
             return ImmutableList.of();
         }

@@ -43,7 +43,7 @@ public class WidgetLoader {
         }
     }
 
-    private static final Map<ResourceLocation, Widgets> WIDGETS = new HashMap<>();
+    private static final Map<ResourceLocation, Widgets> WIDGETS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * 从 GUI json 文件加载 Widgets 对象
@@ -51,7 +51,7 @@ public class WidgetLoader {
      * @param name 文件路径
      * @return 从 resources 中加载的 Widgets 对象
      */
-    public static Widgets loadWidgets(ResourceLocation name) {
+    public static synchronized Widgets loadWidgets(ResourceLocation name) {
         if (!FORCE_RELOAD_WIDGETS && WIDGETS.containsKey(name)) return (WIDGETS.get(name));
         ResourceLocation jsonFile = ResourceLocation.fromNamespaceAndPath(name.getNamespace(), name.getPath() + ".json");
         Resource resource = Resources.getResourceManager()
@@ -75,7 +75,7 @@ public class WidgetLoader {
     /**
      * 重新加载所有 json 文件
      */
-    public static void reloadAllWidgets() {
+    public static synchronized void reloadAllWidgets() {
         List<ResourceLocation> names = new ArrayList<>(WIDGETS.keySet());
         WIDGETS.clear();
         for (ResourceLocation name : names) {
