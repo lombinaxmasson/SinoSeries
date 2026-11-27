@@ -22,8 +22,8 @@ import java.util.function.Supplier;
 
 public abstract class AbstractItemTagsProvider extends IntrinsicHolderTagsProvider<Item> implements ISinoRenamedProviderBridge, ISinoDataProvider {
 
-    protected static final TagKey<Item> FORGE_CHESTS_WOODEN = forgeTag("chests/wooden");
-    protected static final TagKey<Item> FORGE_CHESTS_TRAPPED = forgeTag("chests/trapped");
+    protected static final TagKey<Item> CHESTS_WOODEN = cTag("chests/wooden");
+    protected static final TagKey<Item> CHESTS_TRAPPED = cTag("chests/trapped");
 
     protected final String modId;
     protected final CompletableFuture<TagLookup<Block>> blockTags;
@@ -41,9 +41,9 @@ public abstract class AbstractItemTagsProvider extends IntrinsicHolderTagsProvid
 
     protected void chest(Supplier<? extends Item> item, boolean trapped) {
         Item i = item.get();
-        tag(FORGE_CHESTS_WOODEN).add(i);
+        tag(CHESTS_WOODEN).add(i);
         if (trapped) {
-            tag(FORGE_CHESTS_TRAPPED).add(i);
+            tag(CHESTS_TRAPPED).add(i);
         }
     }
 

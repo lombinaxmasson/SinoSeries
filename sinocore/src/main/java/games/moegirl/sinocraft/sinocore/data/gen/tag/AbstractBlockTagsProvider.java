@@ -20,8 +20,8 @@ import java.util.stream.Stream;
 
 public abstract class AbstractBlockTagsProvider extends IntrinsicHolderTagsProvider<Block> implements ISinoRenamedProviderBridge, ISinoDataProvider {
 
-    protected static final TagKey<Block> FORGE_CHESTS_WOODEN = forgeTag("chests/wooden");
-    protected static final TagKey<Block> FORGE_CHESTS_TRAPPED = forgeTag("chests/trapped");
+    protected static final TagKey<Block> CHESTS_WOODEN = cTag("chests/wooden");
+    protected static final TagKey<Block> CHESTS_TRAPPED = cTag("chests/trapped");
 
     protected final String modId;
 
@@ -87,13 +87,13 @@ public abstract class AbstractBlockTagsProvider extends IntrinsicHolderTagsProvi
 
     protected void chest(Supplier<? extends Block> block, TagKey<Block> material, boolean trapped) {
         Block b = block.get();
-        tag(FORGE_CHESTS_WOODEN).add(b);
+        tag(CHESTS_WOODEN).add(b);
         tag(BlockTags.GUARDED_BY_PIGLINS).add(b);
         tag(BlockTags.MINEABLE_WITH_AXE).add(b);
         tag(BlockTags.FEATURES_CANNOT_REPLACE).add(b);
         tag(material).add(b);
         if (trapped) {
-            tag(FORGE_CHESTS_TRAPPED).add(b);
+            tag(CHESTS_TRAPPED).add(b);
         }
     }
 
