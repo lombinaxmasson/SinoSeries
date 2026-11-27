@@ -57,7 +57,7 @@ public abstract class AbstractBiomeModifierProvider implements ISinoDataProvider
         JsonObject json = new JsonObject();
         json.addProperty("type", "neoforge:add_features");
         json.add("biomes", GSON.toJsonTree(f.hasBiomes()
-                ? f.biomes().stream().map(k -> k.location().toString())
+                ? f.biomes().stream().map(k -> k.location().toString()).toList()
                 : f.hasTag() ? "#" + f.biomesTag().location() : null));
         json.addProperty("features", f.feature().location().toString());
         json.addProperty("step", f.step().getName());
