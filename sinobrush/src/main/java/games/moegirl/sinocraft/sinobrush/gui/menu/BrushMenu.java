@@ -83,17 +83,13 @@ public class BrushMenu extends AbstractWidgetMenu {
         }
 
         if (ItemStack.isSameItemSameComponents(exist, stack)) {
-            var sum = exist.getCount() + stack.getCount();
-
-            if (sum > exist.getItem().getDefaultMaxStackSize()) {
-                var moved = sum - exist.getItem().getDefaultMaxStackSize();
-                exist.grow(moved);
-                stack.shrink(moved);
-            } else {
-                exist.grow(stack.getCount());
-                stack.setCount(0);
+            int moved = Math.min(stack.getCount(), exist.getMaxStackSize() - exist.getCount());
+            if (moved <= 0) {
+                return false;
             }
 
+            exist.grow(moved);
+            stack.shrink(moved);
             return true;
         }
 

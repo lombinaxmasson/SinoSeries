@@ -173,9 +173,19 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         if (author.isBlank()) {
             author = "anonymous";
         }
-        var saveTarget = saveDir.resolve(title + "-" + author + "-" + Instant.now().getEpochSecond() + ext);
+        var fileName = sanitizeFileName(title) + "-" + sanitizeFileName(author) + "-"
+                + Instant.now().getEpochSecond() + ext;
+        var saveTarget = saveDir.resolve(fileName).normalize();
+        if (!saveTarget.startsWith(saveDir)) {
+            throw new IOException("Invalid file name: " + fileName);
+        }
         Files.createFile(saveTarget);
         return saveTarget;
+    }
+
+    private static String sanitizeFileName(String name) {
+        var sanitized = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+        return sanitized.isEmpty() ? "_" : sanitized;
     }
 
     private void saveDrawFile(Path file) {
