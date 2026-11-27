@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.Arrays;
 import java.util.List;
@@ -20,7 +21,7 @@ public class ImageButtonWidget extends Button {
     private final ButtonEntry entry;
     private final Font font;
     private final Widgets widgets;
-    private final boolean[] clickedButton = new boolean[]{false, false, false};
+    private final boolean[] clickedButton = new boolean[GLFW.GLFW_MOUSE_BUTTON_LAST + 1];
 
     @Nullable
     private OnPress onLeftClick, onRightClick;
@@ -79,7 +80,9 @@ public class ImageButtonWidget extends Button {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        clickedButton[button] = true;
+        if (button >= 0 && button < clickedButton.length) {
+            clickedButton[button] = true;
+        }
         if (this.active && this.visible && button == 1 /* GLFW.GLFW_MOUSE_BUTTON_RIGHT */) {
             if (onRightClick != null && clicked(mouseX, mouseY)) {
                 this.playDownSound(Minecraft.getInstance().getSoundManager());
@@ -92,7 +95,9 @@ public class ImageButtonWidget extends Button {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        clickedButton[button] = false;
+        if (button >= 0 && button < clickedButton.length) {
+            clickedButton[button] = false;
+        }
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
