@@ -24,6 +24,10 @@ public class NetworkManagerImpl {
     }
 
     public static <T extends CustomPacketPayload> void send(T payload, PacketTarget target) {
+        if (target.direction() == net.minecraft.network.protocol.PacketFlow.SERVERBOUND) {
+            sendToServer(payload);
+            return;
+        }
         target.send(ServerPlayNetworking.createS2CPacket(payload));
     }
 
