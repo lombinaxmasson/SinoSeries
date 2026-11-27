@@ -27,7 +27,7 @@ public class ProgressWidget extends AbstractWidget {
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        GLSwitcher b = GLSwitcher.blend();
+        GLSwitcher b = GLSwitcher.blend().enable();
         if (entry.getTexture().isPresent() && widgets.containsWidget(entry.getTexture().get())) {
             TextureEntry texture = (TextureEntry) widgets.getWidget(entry.getTexture().get());
             guiGraphics.blit(widgets.getTexture(), getX(), getY(), getWidth(), getHeight(),
@@ -58,7 +58,7 @@ public class ProgressWidget extends AbstractWidget {
             }
             guiGraphics.blit(widgets.getTexture(), x, y, w, h, (float) tu, (float) tv, tw, th, widgets.getWidth(), widgets.getHeight());
         }
-        b.disable();
+        b.resume();
     }
 
     @Override

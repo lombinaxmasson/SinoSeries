@@ -1,9 +1,9 @@
 package games.moegirl.sinocraft.sinocore.data.gen;
 
-import com.google.common.collect.ImmutableMap;
 import dev.architectury.injectables.annotations.ExpectPlatform;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -15,8 +15,10 @@ import java.util.function.Consumer;
 public class DataGeneratorManager {
     private static final Map<String, List<DataGenerator>> DATA_GENERATORS = new ConcurrentHashMap<>();
 
-    public static Map<String, List<DataGenerator>> getDataGenerators() {
-        return ImmutableMap.copyOf(DATA_GENERATORS);
+    public synchronized static Map<String, List<DataGenerator>> getDataGenerators() {
+        Map<String, List<DataGenerator>> copy = new HashMap<>();
+        DATA_GENERATORS.forEach((modId, generators) -> copy.put(modId, List.copyOf(generators)));
+        return Map.copyOf(copy);
     }
 
     /**
