@@ -314,6 +314,12 @@ ext.platformNeoForge.each { Project p ->
             shadowBundle project(path: p.parent.path, configuration: 'transformProductionNeoForge')
         }
 
+        // 开发期用空的占位 AT 文件避免模组加载器报文件缺失；发行包由 remapJar
+        // 写入由 access widener 转换出的 AT，占位文件一旦混入就会让转换失败。
+        shadowJar {
+            exclude 'META-INF/accesstransformer.cfg'
+        }
+
         remapJar {
             if (p.parent.loom.accessWidenerPath.present) {
                 atAccessWideners.add(p.parent.loom.accessWidenerPath.get().asFile.name)
