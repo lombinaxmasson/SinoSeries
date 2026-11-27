@@ -24,6 +24,12 @@ public record Drawing(int version, Component title, Component author,
                       long date, byte[] pixels,
                       int width, int height,
                       int paperColor, int inkColor) {
+    public Drawing {
+        if (!SBRConstants.isValidDrawingSize(width, height)) {
+            throw new IllegalArgumentException("Invalid drawing size: " + width + "x" + height);
+        }
+    }
+
     public Drawing() {
         this(DrawingVersion.latest().getVersion(),
                 Component.translatable(SBRConstants.Translation.DRAWING_TITLE_UNKNOWN),

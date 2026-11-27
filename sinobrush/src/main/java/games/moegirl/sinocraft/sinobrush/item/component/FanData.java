@@ -2,7 +2,9 @@ package games.moegirl.sinocraft.sinobrush.item.component;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinocore.helper.data.DataComponentHelper;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -14,6 +16,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public record FanData(List<Component> lines) {
+    public FanData {
+        if (lines.size() > SBRConstants.MAX_FAN_LINES) {
+            lines = List.copyOf(lines.subList(0, SBRConstants.MAX_FAN_LINES));
+        } else {
+            lines = List.copyOf(lines);
+        }
+    }
+
     public static final Codec<FanData> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     ComponentSerialization.CODEC.listOf().fieldOf("lines").forGetter(FanData::lines)
@@ -24,7 +34,10 @@ public record FanData(List<Component> lines) {
         @Override
         public @NotNull FanData decode(RegistryFriendlyByteBuf buf) {
             var length = buf.readVarInt();
-            var lines = new ArrayList<Component>();
+            if (length < 0 || length > SBRConstants.MAX_FAN_LINES) {
+                throw new DecoderException("Invalid fan line count: " + length);
+            }
+            var lines = new ArrayList<Component>(length);
             for (var i = 0; i < length; i++) {
                 lines.add(ComponentSerialization.STREAM_CODEC.decode(buf));
             }

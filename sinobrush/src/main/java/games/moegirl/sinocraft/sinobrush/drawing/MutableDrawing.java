@@ -70,6 +70,9 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public MutableDrawing(int width, int height) {
+        if (!SBRConstants.isValidDrawingSize(width, height)) {
+            throw new IllegalArgumentException("Invalid drawing size: " + width + "x" + height);
+        }
         this.width = width;
         this.height = height;
         this.pixels = new byte[width * height];
@@ -209,20 +212,18 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public void resize(int w, int h) {
+        if (!SBRConstants.isValidDrawingSize(w, h)) {
+            throw new IllegalArgumentException("Invalid drawing size: " + w + "x" + h);
+        }
+
         var pixels = new byte[w * h];
         // qyl27: Cut it!
-        for (var i = 0; i < w; i++) {
-            if (i >= getWidth()) {
-                break;
-            }
-
-            for (var j = 0; j < h; j++) {
-                var in = i * w + j;
-                if (j >= getHeight() || in >= getPixels().length) {
-                    break;
-                }
-
-                pixels[in] = getPixels()[in];
+        int copyWidth = Math.min(w, getWidth());
+        int copyHeight = Math.min(h, getHeight());
+        int oldWidth = getWidth();
+        for (int i = 0; i < copyWidth; i++) {
+            for (int j = 0; j < copyHeight; j++) {
+                pixels[i * w + j] = getPixels()[i * oldWidth + j];
             }
         }
 

@@ -16,6 +16,13 @@ public class SBRConstants {
     public static final int DRAWING_MIN_LENGTH = 16;
     public static final int DRAWING_MAX_LENGTH = DRAWING_MIN_LENGTH << XUAN_PAPER_MAX_EXPEND;
 
+    public static final int MAX_FAN_LINES = 21;
+
+    public static boolean isValidDrawingSize(int width, int height) {
+        return width > 0 && height > 0
+                && width <= DRAWING_MAX_LENGTH && height <= DRAWING_MAX_LENGTH;
+    }
+
     public static class TagName {
         public static final String DRAWING = "drawing";    // Compound
         public static final String DRAWING_VERSION = "version";    // Int

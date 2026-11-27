@@ -1,6 +1,7 @@
 package games.moegirl.sinocraft.sinobrush.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinobrush.SinoBrush;
 import games.moegirl.sinocraft.sinobrush.item.FanItem;
 import games.moegirl.sinocraft.sinobrush.item.SBRItems;
@@ -32,7 +33,7 @@ import java.util.List;
  */
 public class FanRenderer extends BlockEntityWithoutLevelRenderer {
 
-    public static final int MAX_DISPLAY_LINES = 21;
+    public static final int MAX_DISPLAY_LINES = SBRConstants.MAX_FAN_LINES;
     public static final ModelResourceLocation MODEL_FAN = ModelResourceLocation.inventory(SBRItems.FAN.getId());
     public static BakedModel DEFAULT_FAN_MODEL;
 

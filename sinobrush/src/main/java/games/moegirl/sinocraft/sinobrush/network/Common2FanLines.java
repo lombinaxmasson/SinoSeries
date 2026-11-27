@@ -1,5 +1,6 @@
 package games.moegirl.sinocraft.sinobrush.network;
 
+import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinobrush.SinoBrush;
 import games.moegirl.sinocraft.sinobrush.client.ClientHelper;
 import games.moegirl.sinocraft.sinobrush.data.gen.tag.SBRItemTags;
@@ -31,9 +32,15 @@ public record Common2FanLines(List<Component> lines) implements CustomPacketPayl
         @Override
         public @NotNull Common2FanLines decode(RegistryFriendlyByteBuf buffer) {
             int count = buffer.readVarInt();
+            if (count < 0 || count > SBRConstants.MAX_FAN_LINES) {
+                throw new io.netty.handler.codec.DecoderException("Invalid fan line count: " + count);
+            }
             List<Component> text = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
                 Component component = Component.Serializer.fromJson(buffer.readUtf(), buffer.registryAccess());
+                if (component == null) {
+                    throw new io.netty.handler.codec.DecoderException("Invalid fan line " + i);
+                }
                 text.add(component);
             }
             return new Common2FanLines(text);
@@ -41,8 +48,10 @@ public record Common2FanLines(List<Component> lines) implements CustomPacketPayl
 
         @Override
         public void encode(RegistryFriendlyByteBuf buffer, Common2FanLines payload) {
-            buffer.writeVarInt(payload.lines.size());
-            for (Component component : payload.lines) {
+            int count = Math.min(payload.lines.size(), SBRConstants.MAX_FAN_LINES);
+            buffer.writeVarInt(count);
+            for (int i = 0; i < count; i++) {
+                Component component = payload.lines.get(i);
                 buffer.writeUtf(Component.Serializer.toJson(component, buffer.registryAccess()));
             }
         }
