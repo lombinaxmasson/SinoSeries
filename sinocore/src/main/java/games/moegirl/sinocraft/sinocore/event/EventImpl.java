@@ -1,28 +1,36 @@
 package games.moegirl.sinocraft.sinocore.event;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.PriorityQueue;
+import java.util.Objects;
 
-public class EventImpl<ARGS, HANDLER extends IEventHandler<ARGS>> implements IEvent<ARGS, HANDLER>  {
+public class EventImpl<ARGS, HANDLER extends IEventHandler<ARGS>> implements IEvent<ARGS, HANDLER> {
 
-    protected final PriorityQueue<HANDLER> listeners = new PriorityQueue<>();
+    private volatile List<HANDLER> listeners = Collections.unmodifiableList(Collections.emptyList());
 
     @Override
     public ARGS invoke(ARGS eventArgs) {
-        for (var listener : listeners.stream().sorted().toList()) {
+        for (var listener : listeners) {
             listener.accept(eventArgs);
         }
         return eventArgs;
     }
 
     @Override
-    public void register(HANDLER listener) {
-        listeners.add(listener);
+    public synchronized void register(HANDLER listener) {
+        var updated = new ArrayList<>(listeners);
+        updated.add(Objects.requireNonNull(listener));
+        updated.sort(null);
+        listeners = Collections.unmodifiableList(updated);
     }
 
     @Override
-    public void unregister(HANDLER listener) {
-        listeners.remove(listener);
+    public synchronized void unregister(HANDLER listener) {
+        var updated = new ArrayList<>(listeners);
+        if (updated.remove(listener)) {
+            listeners = Collections.unmodifiableList(updated);
+        }
     }
 
     @Override
@@ -32,11 +40,11 @@ public class EventImpl<ARGS, HANDLER extends IEventHandler<ARGS>> implements IEv
 
     @Override
     public List<HANDLER> getListeners() {
-        return listeners.stream().sorted().toList();
+        return listeners;
     }
 
     @Override
-    public void clearListeners() {
-        listeners.clear();
+    public synchronized void clearListeners() {
+        listeners = Collections.unmodifiableList(Collections.emptyList());
     }
 }
