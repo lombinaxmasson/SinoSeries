@@ -42,16 +42,13 @@ public class NetworkManagerImpl {
 
                     var serverHandler = packet.getServerHandler();
                     var clientHandler = packet.getClientHandler();
-                    registrar.playBidirectional(type, codec, (p, context) -> {
+                    registrar.playBidirectional(type, codec, (p, context) -> context.enqueueWork(() -> {
                         if (context.flow().isClientbound() && clientHandler != null) {
                             clientHandler.accept(p, new ClientPlayNetworkContext(context.connection(), Minecraft.getInstance(), (LocalPlayer) context.player()));
-                            return;
-                        }
-
-                        if (context.flow().isServerbound() && serverHandler != null) {
+                        } else if (context.flow().isServerbound() && serverHandler != null) {
                             serverHandler.accept(p, new ServerPlayNetworkContext(context.connection(), Objects.requireNonNull(context.player().getServer()), (ServerPlayer) context.player()));
                         }
-                    });
+                    }));
                 });
     }
 
@@ -73,16 +70,13 @@ public class NetworkManagerImpl {
 
                     var clientHandler = packet.getClientHandler();
                     var serverHandler = packet.getServerHandler();
-                    registrar.configurationBidirectional(type, codec, (p, context) -> {
+                    registrar.configurationBidirectional(type, codec, (p, context) -> context.enqueueWork(() -> {
                         if (context.flow().isClientbound() && clientHandler != null) {
                             clientHandler.accept(p, new ClientConfigurationNetworkContext(context.connection(), Minecraft.getInstance()));
-                            return;
-                        }
-
-                        if (context.flow().isServerbound() && serverHandler != null) {
+                        } else if (context.flow().isServerbound() && serverHandler != null) {
                             serverHandler.accept(p, new ServerConfigurationNetworkContext(context.connection(), Objects.requireNonNull(ServerLifecycleHooks.getCurrentServer())));
                         }
-                    });
+                    }));
                 });
     }
 }
