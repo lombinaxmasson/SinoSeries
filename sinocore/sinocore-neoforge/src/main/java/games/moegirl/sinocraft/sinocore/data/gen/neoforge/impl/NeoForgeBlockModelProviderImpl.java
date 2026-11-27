@@ -105,8 +105,14 @@ public class NeoForgeBlockModelProviderImpl extends BlockModelProvider {
         skip.addAll(Arrays.asList(blocks));
     }
 
-    private void added(String... blocks) {
-        added.addAll(Arrays.asList(blocks));
+    private void added(String... paths) {
+        for (String path : paths) {
+            added.add(path);
+            int colon = path.indexOf(':');
+            if (colon >= 0) {
+                added.add(path.substring(colon + 1));
+            }
+        }
     }
 
     @Override

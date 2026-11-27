@@ -149,8 +149,14 @@ public class NeoForgeItemModelProviderImpl extends ItemModelProvider {
         skip.addAll(Arrays.asList(items));
     }
 
-    private void added(String... items) {
-        added.addAll(Arrays.asList(items));
+    private void added(String... paths) {
+        for (String path : paths) {
+            added.add(path);
+            int colon = path.indexOf(':');
+            if (colon >= 0) {
+                added.add(path.substring(colon + 1));
+            }
+        }
     }
 
     // 异常纹理处理
