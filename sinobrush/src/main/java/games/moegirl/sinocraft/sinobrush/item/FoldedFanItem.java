@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class FoldedFanItem extends FanItem {
 
@@ -27,7 +28,11 @@ public class FoldedFanItem extends FanItem {
         if (lines.isEmpty()) {
             tooltip.add(Component.translatable(SBRConstants.Translation.DESCRIPTION_FOLDED_FAN_2).withStyle(ChatFormatting.GRAY));
         } else {
-            tooltip.add(Component.translatable(SBRConstants.Translation.DESCRIPTION_FAN_WROTE).withStyle(ChatFormatting.GRAY));
+            String wrote = lines.stream()
+                    .map(Component::getString)
+                    .collect(Collectors.joining(" "));
+            tooltip.add(Component.translatable(SBRConstants.Translation.DESCRIPTION_FAN_WROTE, wrote)
+                    .withStyle(ChatFormatting.GRAY));
         }
     }
 

@@ -27,6 +27,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.ContainerListener;
 import net.minecraft.world.entity.player.Inventory;
 
 import java.io.File;
@@ -42,6 +43,7 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
 
     private EditBoxWidget title;
     private CanvasWidget canvas;
+    private ContainerListener containerListener;
 
     private boolean hasInitialized = false;
     private boolean isSaving = false;
@@ -84,7 +86,10 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         addRenderableWidget(canvas);
         selectColor(15);
 
-        menu.container.addListener(container -> {
+        if (containerListener != null) {
+            menu.container.removeListener(containerListener);
+        }
+        containerListener = container -> {
             var ink = menu.container.getItem(BrushMenu.INK_SLOT);
             var paper = menu.container.getItem(BrushMenu.PAPER_SLOT);
             canvas.getDrawing().setInkColor(ColorHelper.getColor(ink));
@@ -92,7 +97,8 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
             var size = SBRConstants.DRAWING_MIN_LENGTH << XuanPaperItem.getExpend(paper);
             canvas.getDrawing().resize(size, size);
             updateCanvas();
-        });
+        };
+        menu.container.addListener(containerListener);
 
         if (!hasInitialized) {
             var drawing = CanvasStashHelper.unstashCanvas(Minecraft.getInstance());
@@ -105,6 +111,15 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         }
 
         hasInitialized = true;
+    }
+
+    @Override
+    public void removed() {
+        if (containerListener != null) {
+            menu.container.removeListener(containerListener);
+            containerListener = null;
+        }
+        super.removed();
     }
 
     @Override

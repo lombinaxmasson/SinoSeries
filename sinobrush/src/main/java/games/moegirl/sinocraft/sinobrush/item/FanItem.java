@@ -28,7 +28,7 @@ public class FanItem extends Item {
         super(new Properties()
                 .stacksTo(1)
                 .component(SBRDataComponents.FAN.get(), new FanData())
-//                .sino$tab(SBRItems.SINO_BRUSH_TAB)
+                .sino$tab(SBRItems.SINO_BRUSH_TAB)
                 .attributes(FanItem.createAttributes(0, -0.8F)));
     }
 

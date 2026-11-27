@@ -106,7 +106,7 @@ public record Drawing(int version, Component title, Component author,
     }
 
     public byte getPixel(int index) {
-        if (pixels().length <= index) {
+        if (index < 0 || index >= pixels().length) {
             return 0;
         }
 

@@ -148,7 +148,7 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public byte getPixel(int index) {
-        if (getPixels().length <= index) {
+        if (index < 0 || index >= getPixels().length) {
             //throw new IllegalArgumentException("Index out of pixels bound: " + index);
             return 0;
         }
@@ -173,8 +173,7 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
             throw new IllegalArgumentException("Value out of colors min bound: " + value);
         }
 
-        if (index >= getPixels().length) {
-            pixels = Arrays.copyOf(pixels, index + 1);
+        if (index < 0 || index >= getPixels().length) {
             throw new IllegalArgumentException("Index out of pixels bound: " + index);
         }
 
@@ -200,6 +199,9 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public void setWidth(int w) {
+        if (w <= 0 || w > SBRConstants.DRAWING_MAX_LENGTH) {
+            throw new IllegalArgumentException("Invalid drawing width: " + w);
+        }
         this.width = w;
     }
 
@@ -208,6 +210,9 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public void setHeight(int h) {
+        if (h <= 0 || h > SBRConstants.DRAWING_MAX_LENGTH) {
+            throw new IllegalArgumentException("Invalid drawing height: " + h);
+        }
         this.height = h;
     }
 
