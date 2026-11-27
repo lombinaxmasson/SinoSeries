@@ -11,6 +11,9 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
+import java.util.Collections;
+import java.util.LinkedHashSet;
+
 public class ModBlockStateProvider extends BlockStateProvider {
     public ModBlockStateProvider(PackOutput output, String modid, ExistingFileHelper exFileHelper) {
         super(output, modid, exFileHelper);
@@ -102,32 +105,30 @@ public class ModBlockStateProvider extends BlockStateProvider {
             var south = (i & 0b0010) != 0;
             var west = (i & 0b0001) != 0;
 
-            var extras = WoodenTableBlock.PARTS[i];
-            for (var parts : extras) {
-                if (parts == null) {
-                    continue;
+            // Parts shared by diagonal variants use the same model and visibility conditions.
+            var parts = new LinkedHashSet<WoodenTableBlock.DeskPart>();
+            for (var variant : WoodenTableBlock.PARTS[i]) {
+                if (variant != null) {
+                    Collections.addAll(parts, variant);
                 }
+            }
+            parts.remove(null);
 
-                for (var p : parts) {
-                    if (p == null) {
-                        continue;
-                    }
+            for (var deskPart : parts) {
+                var part = builder.part()
+                        .modelFile(models()
+                                .withExistingParent("block/" + path(block) + "_" + deskPart.name(), modLoc("block/wooden_table_" + deskPart.name()))
+                                .texture("0", texture)
+                                .texture("particle", particle))
+                        .rotationY(deskPart.rotate())
+                        .addModel()
+                        .condition(WoodenTableBlock.NORTH, north)
+                        .condition(WoodenTableBlock.EAST, east)
+                        .condition(WoodenTableBlock.SOUTH, south)
+                        .condition(WoodenTableBlock.WEST, west);
 
-                    var part = builder.part()
-                            .modelFile(models()
-                                    .withExistingParent("block/" + path(block) + "_" + p.name(), modLoc("block/wooden_table_" + p.name()))
-                                    .texture("0", texture)
-                                    .texture("particle", particle))
-                            .rotationY(p.rotate())
-                            .addModel()
-                            .condition(WoodenTableBlock.NORTH, north)
-                            .condition(WoodenTableBlock.EAST, east)
-                            .condition(WoodenTableBlock.SOUTH, south)
-                            .condition(WoodenTableBlock.WEST, west);
-
-                    if (p.condition() != null) {
-                        part.condition(p.condition(), p.conditionValue());
-                    }
+                if (deskPart.condition() != null) {
+                    part.condition(deskPart.condition(), deskPart.conditionValue());
                 }
             }
         }
