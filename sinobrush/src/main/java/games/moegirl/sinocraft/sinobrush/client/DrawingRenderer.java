@@ -20,21 +20,36 @@ public class DrawingRenderer {
                                    MutableDrawing drawing, float partialTick) {
         guiGraphics.fill(x, y, x + width, y + height, ColorHelper.rgbToARGB(drawing.getPaperColor()));
 
-        var pW = getGuiPixelSize(width, drawing.getWidth());
-        var pH = getGuiPixelSize(height, drawing.getHeight());
-        if (!drawing.isEmpty()) {
-            try (var ignored = GLSwitcher.blend().enable()) {
-                for (var i = 0; i < drawing.getWidth(); i++) {
-                    var minX = (float) (x + i * pW);
-                    var maxX = (float) (x + (i + 1) * pW);
-                    for (var j = 0; j < drawing.getHeight(); j++) {
-                        var minY = (float) (y + j * pH);
-                        var maxY = (float) (y + (j + 1) * pH);
-                        var color = drawing.getPixel(i, j);
-                        fillGuiRect(guiGraphics, minX, minY, maxX, maxY, ColorHelper.pixelColorToARGB(color, drawing.getInkColor()));
+        if (drawing.isEmpty()) {
+            return;
+        }
+
+        var pixelWidth = drawing.getWidth();
+        var pixelHeight = drawing.getHeight();
+        var pW = getGuiPixelSize(width, pixelWidth);
+        var pH = getGuiPixelSize(height, pixelHeight);
+        var inkColor = drawing.getInkColor();
+        var matrix = guiGraphics.pose().last().pose();
+        try (var ignored = GLSwitcher.blend().enable()) {
+            var buffer = guiGraphics.bufferSource().getBuffer(RenderType.guiOverlay());
+            for (var i = 0; i < pixelWidth; i++) {
+                var minX = (float) (x + i * pW);
+                var maxX = (float) (x + (i + 1) * pW);
+                for (var j = 0; j < pixelHeight; j++) {
+                    var ink = drawing.getPixel(i, j);
+                    if (ink == 0) {
+                        continue;
                     }
+                    var minY = (float) (y + j * pH);
+                    var maxY = (float) (y + (j + 1) * pH);
+                    var color = ColorHelper.pixelColorToARGB(ink, inkColor);
+                    buffer.addVertex(matrix, minX, minY, 0).setColor(color);
+                    buffer.addVertex(matrix, minX, maxY, 0).setColor(color);
+                    buffer.addVertex(matrix, maxX, maxY, 0).setColor(color);
+                    buffer.addVertex(matrix, maxX, minY, 0).setColor(color);
                 }
             }
+            guiGraphics.flush();
         }
     }
 
@@ -96,16 +111,6 @@ public class DrawingRenderer {
                 }
             }
         }
-    }
-
-    private static void fillGuiRect(GuiGraphics guiGraphics, float minX, float minY, float maxX, float maxY, int color) {
-        var matrix4f = guiGraphics.pose().last().pose();
-        var buffer = guiGraphics.bufferSource().getBuffer(RenderType.guiOverlay());
-        buffer.addVertex(matrix4f, minX, minY, 0).setColor(color);
-        buffer.addVertex(matrix4f, minX, maxY, 0).setColor(color);
-        buffer.addVertex(matrix4f, maxX, maxY, 0).setColor(color);
-        buffer.addVertex(matrix4f, maxX, minY, 0).setColor(color);
-        guiGraphics.flush();
     }
 
     private static void fillRect(PoseStack poseStack, VertexConsumer buffer,

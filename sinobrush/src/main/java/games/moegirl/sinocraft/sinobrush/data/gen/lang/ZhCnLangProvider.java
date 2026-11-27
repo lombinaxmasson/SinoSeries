@@ -20,7 +20,10 @@ public class ZhCnLangProvider extends AbstractLanguageProvider {
         delegate.addItem(SBRItems.XUAN_PAPER, "宣纸");
         delegate.addItem(SBRItems.FILLED_XUAN_PAPER, "填充过的宣纸");
         delegate.addItem(SBRItems.INK_BOTTLE, "墨水瓶");
-        delegate.addItem(SBRItems.BRUSH, "毛笔");
+        delegate.addItem(SBRItems.BRUSH, "榜书笔");
+        delegate.addItem(SBRItems.SHORT_LANGHAO_BRUSH, "短锋狼毫");
+        delegate.addItem(SBRItems.SMALL_YANGHAO_BRUSH, "短锋羊毫");
+        delegate.addItem(SBRItems.LARGE_YANGHAO_BRUSH, "长锋羊毫");
 
         delegate.addCustomStat(SBRStats.DRAW_BY_BRUSH, "作画次数");
         delegate.addCustomStat(SBRStats.UNFOLD_FAN, "展开折扇次数");

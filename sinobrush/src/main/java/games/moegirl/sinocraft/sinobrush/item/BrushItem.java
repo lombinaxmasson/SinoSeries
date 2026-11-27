@@ -18,12 +18,24 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class BrushItem extends Item {
+    private final BrushProfile profile;
+
     public BrushItem() {
+        this(BrushProfile.BANGSHU);
+    }
+
+    public BrushItem(BrushProfile profile) {
         super(new Properties()
-                .sino$tab(SBRItems.SINO_BRUSH_TAB, true)
+                .sino$tab(SBRItems.SINO_BRUSH_TAB, profile == BrushProfile.BANGSHU)
                 .durability(127));
+        this.profile = profile;
+    }
+
+    public static @Nullable BrushProfile getProfile(ItemStack stack) {
+        return stack.getItem() instanceof BrushItem brush ? brush.profile : null;
     }
 
     public static void damage(ItemStack stack, Player player, EquipmentSlot slot) {

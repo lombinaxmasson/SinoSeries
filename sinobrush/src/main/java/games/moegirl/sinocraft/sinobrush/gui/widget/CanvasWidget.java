@@ -1,11 +1,14 @@
 package games.moegirl.sinocraft.sinobrush.gui.widget;
 
+import games.moegirl.sinocraft.sinobrush.client.BrushStroke;
+import games.moegirl.sinocraft.sinobrush.client.DrawingRenderer;
 import games.moegirl.sinocraft.sinobrush.drawing.MutableDrawing;
 import games.moegirl.sinocraft.sinobrush.gui.screen.BrushScreen;
-import games.moegirl.sinocraft.sinobrush.client.DrawingRenderer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor;
 import org.lwjgl.glfw.GLFW;
@@ -13,8 +16,10 @@ import org.lwjgl.glfw.GLFW;
 public class CanvasWidget extends AbstractWidget {
 
     private final BrushScreen screen;
-
     private MutableDrawing drawing;
+    private BrushStroke stroke;
+    private int strokeButton = -1;
+    private int capturedButtons;
 
     public CanvasWidget(BrushScreen screen, int x, int y, int width, int height) {
         super(x, y, width, height, Component.empty());
@@ -27,6 +32,7 @@ public class CanvasWidget extends AbstractWidget {
     }
 
     public void setDrawing(MutableDrawing drawing) {
+        cancelStroke();
         this.drawing = drawing;
     }
 
@@ -43,76 +49,68 @@ public class CanvasWidget extends AbstractWidget {
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
     }
 
-    private boolean isDragging = false;
-    private boolean leftMouseButton = false;
-    private boolean rightMouseButton = false;
-    private boolean altPressed = false;
-
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            leftMouseButton = true;
+        if (!isValidClickButton(button) || !isMouseOver(mouseX, mouseY)) {
+            return false;
         }
 
-        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-            rightMouseButton = true;
+        var profile = screen.getMenu().getBrushProfile();
+        if (profile == null) {
+            return false;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        capturedButtons |= 1 << button;
+        if (strokeButton != -1 && strokeButton != button) {
+            return true;
+        }
+
+        strokeButton = button;
+        playDownSound(Minecraft.getInstance().getSoundManager());
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && Screen.hasAltDown()) {
+            cancelStroke();
+            screen.selectColor(pickColor(mouseX, mouseY));
+            return true;
+        }
+
+        int color = button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? 0 : screen.getSelectedColor();
+        stroke = new BrushStroke(drawing, profile, color);
+        sampleStroke(mouseX, mouseY);
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (!capturesButton(button)) {
+            return false;
+        }
+
+        if (stroke != null) {
+            sampleStroke(mouseX, mouseY);
+        }
+        return true;
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        isDragging = false;
-
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            leftMouseButton = false;
+        if (!capturesButton(button)) {
+            return false;
         }
 
-        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-            rightMouseButton = false;
-        }
-
-        return super.mouseReleased(mouseX, mouseY, button);
-    }
-
-    @Override
-    public void mouseMoved(double mouseX, double mouseY) {
-        super.mouseMoved(mouseX, mouseY);
-
-        if (isDragging) {
-            if (leftMouseButton) {
-                setPixel(mouseX, mouseY, screen.getSelectedColor());
-            } else if (rightMouseButton) {
-                setPixel(mouseX, mouseY, 0);
+        capturedButtons &= ~(1 << button);
+        if (button == strokeButton) {
+            if (stroke != null) {
+                sampleStroke(mouseX, mouseY);
+                stroke.finish();
+                cancelStroke();
             }
+            strokeButton = -1;
         }
+        return true;
     }
 
-    @Override
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-        super.onDrag(mouseX, mouseY, dragX, dragY);
-
-        if (this.active && !isDragging) {
-            isDragging = true;
-        }
-    }
-
-    @Override
-    public void onClick(double mouseX, double mouseY) {
-        super.onClick(mouseX, mouseY);
-
-        if (this.active) {
-            if (leftMouseButton) {
-                if (altPressed) {
-                    screen.selectColor(pickColor(mouseX, mouseY));
-                } else {
-                    setPixel(mouseX, mouseY, screen.getSelectedColor());
-                }
-            } else if (rightMouseButton) {
-                setPixel(mouseX, mouseY, 0);
-            }
-        }
+    private boolean capturesButton(int button) {
+        return isValidClickButton(button) && (capturedButtons & (1 << button)) != 0;
     }
 
     @Override
@@ -120,39 +118,23 @@ public class CanvasWidget extends AbstractWidget {
         return button == GLFW.GLFW_MOUSE_BUTTON_LEFT || button == GLFW.GLFW_MOUSE_BUTTON_RIGHT;
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_LEFT_ALT || keyCode == GLFW.GLFW_KEY_RIGHT_ALT) {
-            altPressed = true;
-            return true;
-        }
-
-        return super.keyPressed(keyCode, scanCode, modifiers);
+    public void cancelStroke() {
+        stroke = null;
     }
 
-    @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_LEFT_ALT || keyCode == GLFW.GLFW_KEY_RIGHT_ALT) {
-            altPressed = false;
-            return true;
-        }
-
-        return super.keyReleased(keyCode, scanCode, modifiers);
-    }
-
-    private void setPixel(double mouseX, double mouseY, int color) {
-        var i = getPixelCoordinate(mouseX - getX(), getWidth(), drawing.getWidth());
-        var j = getPixelCoordinate(mouseY - getY(), getHeight(), drawing.getHeight());
-        getDrawing().setPixel(i, j, (byte) color);
+    private void sampleStroke(double mouseX, double mouseY) {
+        stroke.sample(getCanvasX(mouseX), getCanvasY(mouseY), System.nanoTime());
     }
 
     private byte pickColor(double mouseX, double mouseY) {
-        var i = getPixelCoordinate(mouseX - getX(), getWidth(), drawing.getWidth());
-        var j = getPixelCoordinate(mouseY - getY(), getHeight(), drawing.getHeight());
-        return getDrawing().getPixel(i, j);
+        return drawing.getPixel((int) Math.floor(getCanvasX(mouseX)), (int) Math.floor(getCanvasY(mouseY)));
     }
 
-    private static int getPixelCoordinate(double offset, int guiSize, int pixelCount) {
-        return (int) Math.floor(offset / DrawingRenderer.getGuiPixelSize(guiSize, pixelCount));
+    private double getCanvasX(double mouseX) {
+        return (mouseX - getX()) * drawing.getWidth() / getWidth();
+    }
+
+    private double getCanvasY(double mouseY) {
+        return (mouseY - getY()) * drawing.getHeight() / getHeight();
     }
 }

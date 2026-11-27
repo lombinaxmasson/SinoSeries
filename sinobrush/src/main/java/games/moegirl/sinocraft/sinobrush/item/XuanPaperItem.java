@@ -32,6 +32,10 @@ public class XuanPaperItem extends Item {
         return paper.expands();
     }
 
+    public static int getDrawingSize(ItemStack stack) {
+        return SBRConstants.DRAWING_MIN_LENGTH << Math.clamp(getExpend(stack), 0, SBRConstants.XUAN_PAPER_MAX_EXPEND);
+    }
+
     public static void setExpend(ItemStack stack, int expend) {
         PaperData.set(stack, new PaperData(expend));
     }

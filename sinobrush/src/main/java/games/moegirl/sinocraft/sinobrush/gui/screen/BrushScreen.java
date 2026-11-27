@@ -29,6 +29,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.ContainerListener;
 import net.minecraft.world.entity.player.Inventory;
+import org.lwjgl.glfw.GLFW;
 
 import java.io.File;
 import java.io.IOException;
@@ -91,15 +92,7 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         if (containerListener != null) {
             menu.container.removeListener(containerListener);
         }
-        containerListener = container -> {
-            var ink = menu.container.getItem(BrushMenu.INK_SLOT);
-            var paper = menu.container.getItem(BrushMenu.PAPER_SLOT);
-            canvas.getDrawing().setInkColor(ColorHelper.getColor(ink));
-            canvas.getDrawing().setPaperColor(ColorHelper.getColor(paper));
-            var size = SBRConstants.DRAWING_MIN_LENGTH << XuanPaperItem.getExpend(paper);
-            canvas.getDrawing().resize(size, size);
-            updateCanvas();
-        };
+        containerListener = container -> updateCanvasMaterials();
         menu.container.addListener(containerListener);
 
         if (previousCanvas != null) {
@@ -115,7 +108,7 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         }
 
         btnBrush.active = !isSaving;
-        updateCanvas();
+        updateCanvasMaterials();
     }
 
     @Override
@@ -139,6 +132,34 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
 
     private void updateCanvas() {
         canvas.active = isCanvasDrawable();
+        if (!canvas.active) {
+            canvas.cancelStroke();
+        }
+    }
+
+    private void updateCanvasMaterials() {
+        var drawing = canvas.getDrawing();
+        var ink = menu.container.getItem(BrushMenu.INK_SLOT);
+        if (!ink.isEmpty()) {
+            int color = ColorHelper.getColor(ink);
+            if (drawing.getInkColor() != color) {
+                canvas.cancelStroke();
+                drawing.setInkColor(color);
+            }
+        }
+
+        var paper = menu.container.getItem(BrushMenu.PAPER_SLOT);
+        if (!paper.isEmpty()) {
+            int size = XuanPaperItem.getDrawingSize(paper);
+            int color = ColorHelper.getColor(paper);
+            if (drawing.getWidth() != size || drawing.getHeight() != size || drawing.getPaperColor() != color) {
+                canvas.cancelStroke();
+                drawing.resize(size, size);
+                drawing.setPaperColor(color);
+            }
+        }
+
+        updateCanvas();
     }
 
     public int getSelectedColor() {
@@ -150,6 +171,7 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
     }
 
     private void clearCanvas(Button button) {
+        canvas.cancelStroke();
         canvas.getDrawing().clear();
     }
 
@@ -319,37 +341,24 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         var drawing = new MutableDrawing();
         drawing.readFromCompound(tag, Minecraft.getInstance().level.registryAccess());
         canvas.setDrawing(drawing);
-    }
-
-    @Override
-    public void mouseMoved(double mouseX, double mouseY) {
-        if (canvas.isMouseOver(mouseX, mouseY)) {
-            canvas.mouseMoved(mouseX, mouseY);
-            return;
-        }
-
-        super.mouseMoved(mouseX, mouseY);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        canvas.mouseClicked(mouseX, mouseY, button);
-        return super.mouseClicked(mouseX, mouseY, button);
+        updateCanvasMaterials();
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        canvas.mouseReleased(mouseX, mouseY, button);
+        if (canvas.mouseReleased(mouseX, mouseY, button)) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                setDragging(false);
+            }
+            return true;
+        }
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (canvas.isMouseOver(mouseX, mouseY)) {
-            return canvas.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-        }
-
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return canvas.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+                || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     @Override
@@ -380,19 +389,6 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
             return true;
         }
 
-        if (canvas.isHovered()) {
-            return canvas.keyPressed(keyCode, scanCode, modifiers);
-        }
-
         return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (canvas.isHovered()) {
-            return canvas.keyReleased(keyCode, scanCode, modifiers);
-        }
-
-        return super.keyReleased(keyCode, scanCode, modifiers);
     }
 }

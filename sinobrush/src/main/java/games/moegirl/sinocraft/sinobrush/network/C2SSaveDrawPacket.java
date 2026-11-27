@@ -89,7 +89,7 @@ public record C2SSaveDrawPacket(String title, int width, int height, byte[] pixe
                         player.getDisplayName(), Instant.now().getEpochSecond(), pixels, width, height,
                         ColorHelper.getColor(paperStack), ColorHelper.getColor(inkSlot));
 
-                var size = SBRConstants.DRAWING_MIN_LENGTH << XuanPaperItem.getExpend(paperStack);
+                var size = XuanPaperItem.getDrawingSize(paperStack);
                 drawing.resize(size, size);
                 ItemStack drawStack = new ItemStack(SBRItems.FILLED_XUAN_PAPER.get());
                 Drawing.set(drawStack, drawing.toImmutable());

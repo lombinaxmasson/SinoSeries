@@ -1,9 +1,12 @@
 {
-  "item.sinobrush.brush": "毛笔",
+  "item.sinobrush.brush": "榜书笔",
   "item.sinobrush.fan": "展开的折扇",
   "item.sinobrush.filled_xuan_paper": "填充过的宣纸",
   "item.sinobrush.folded_fan": "折扇",
   "item.sinobrush.ink_bottle": "墨水瓶",
+  "item.sinobrush.large_yanghao_brush": "长锋羊毫",
+  "item.sinobrush.short_langhao_brush": "短锋狼毫",
+  "item.sinobrush.small_yanghao_brush": "短锋羊毫",
   "item.sinobrush.xuan_paper": "宣纸",
   "itemGroup.sinobrush.sinobrush": "华夏云墨",
   "sinobrush.advancement.brush.desc": "在纸上着墨",

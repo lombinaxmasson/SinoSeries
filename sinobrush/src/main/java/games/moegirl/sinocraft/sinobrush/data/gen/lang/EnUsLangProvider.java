@@ -20,7 +20,10 @@ public class EnUsLangProvider extends AbstractLanguageProvider {
         delegate.addItem(SBRItems.XUAN_PAPER, "Xuan Paper");
         delegate.addItem(SBRItems.FILLED_XUAN_PAPER, "Filled Xuan Paper");
         delegate.addItem(SBRItems.INK_BOTTLE, "Ink Bottle");
-        delegate.addItem(SBRItems.BRUSH, "Chinese Writing Brush");
+        delegate.addItem(SBRItems.BRUSH, "Large Calligraphy Brush");
+        delegate.addItem(SBRItems.SHORT_LANGHAO_BRUSH, "Short-Tip Weasel Hair Brush");
+        delegate.addItem(SBRItems.SMALL_YANGHAO_BRUSH, "Short-Tip Goat Hair Brush");
+        delegate.addItem(SBRItems.LARGE_YANGHAO_BRUSH, "Long-Tip Goat Hair Brush");
 
         delegate.addCustomStat(SBRStats.DRAW_BY_BRUSH, "Times of writing with brush");
         delegate.addCustomStat(SBRStats.UNFOLD_FAN, "Times of unfolding the fan");

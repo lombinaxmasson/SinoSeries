@@ -68,7 +68,7 @@ public record Common2FanLines(List<String> lines) implements CustomPacketPayload
         // Look, no hand!
         ItemStack brush = player.getMainHandItem();
         ItemStack fan = player.getOffhandItem();
-        if (brush.is(SBRItems.BRUSH.get()) && fan.is(SBRItems.FAN.get())) {
+        if (BrushItem.getProfile(brush) != null && fan.is(SBRItems.FAN.get())) {
             FanItem.setLines(fan, literalLines());
             player.setItemInHand(InteractionHand.OFF_HAND, fan);
             BrushItem.damage(brush, player, EquipmentSlot.MAINHAND);

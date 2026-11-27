@@ -1,9 +1,12 @@
 {
-  "item.sinobrush.brush": "Chinese Writing Brush",
+  "item.sinobrush.brush": "Large Calligraphy Brush",
   "item.sinobrush.fan": "Folding Fan (Unfolded)",
   "item.sinobrush.filled_xuan_paper": "Filled Xuan Paper",
   "item.sinobrush.folded_fan": "Folding Fan (Folded)",
   "item.sinobrush.ink_bottle": "Ink Bottle",
+  "item.sinobrush.large_yanghao_brush": "Long-Tip Goat Hair Brush",
+  "item.sinobrush.short_langhao_brush": "Short-Tip Weasel Hair Brush",
+  "item.sinobrush.small_yanghao_brush": "Short-Tip Goat Hair Brush",
   "item.sinobrush.xuan_paper": "Xuan Paper",
   "itemGroup.sinobrush.sinobrush": "SinoBrush",
   "sinobrush.advancement.brush.desc": "Let ink dance upon the canvas of paper",

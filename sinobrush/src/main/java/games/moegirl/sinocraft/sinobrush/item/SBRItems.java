@@ -24,6 +24,9 @@ public class SBRItems {
     public static Supplier<Item> FILLED_XUAN_PAPER = ITEMS.register("filled_xuan_paper", FilledXuanPaperItem::new);
     public static Supplier<InkItem> INK_BOTTLE = ITEMS.register("ink_bottle", InkItem::new);
     public static Supplier<Item> BRUSH = ITEMS.register("brush", BrushItem::new);
+    public static Supplier<BrushItem> SHORT_LANGHAO_BRUSH = ITEMS.register("short_langhao_brush", () -> new BrushItem(BrushProfile.SHORT_LANGHAO));
+    public static Supplier<BrushItem> SMALL_YANGHAO_BRUSH = ITEMS.register("small_yanghao_brush", () -> new BrushItem(BrushProfile.SMALL_YANGHAO));
+    public static Supplier<BrushItem> LARGE_YANGHAO_BRUSH = ITEMS.register("large_yanghao_brush", () -> new BrushItem(BrushProfile.LARGE_YANGHAO));
 
     public static void register() {
         ITEMS.register();

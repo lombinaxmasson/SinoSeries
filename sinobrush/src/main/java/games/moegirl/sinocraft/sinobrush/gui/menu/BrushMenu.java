@@ -1,6 +1,8 @@
 package games.moegirl.sinocraft.sinobrush.gui.menu;
 
 import games.moegirl.sinocraft.sinobrush.gui.SBRMenu;
+import games.moegirl.sinocraft.sinobrush.item.BrushItem;
+import games.moegirl.sinocraft.sinobrush.item.BrushProfile;
 import games.moegirl.sinocraft.sinobrush.item.SBRItems;
 import games.moegirl.sinocraft.sinocore.gui.AbstractWidgetMenu;
 import games.moegirl.sinocraft.sinocore.gui.widgets.SlotStrategy;
@@ -11,6 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -23,6 +26,7 @@ public class BrushMenu extends AbstractWidgetMenu {
     public final SimpleContainer container = new SimpleContainer(3);
 
     public final int brushSlotId;
+    private final Inventory inventory;
     private final int playerSlotCount;
 
     public BrushMenu(int id, Inventory inventory, int slotId) {
@@ -30,6 +34,7 @@ public class BrushMenu extends AbstractWidgetMenu {
 
         // qyl27: notice! index of quick slot in player inventory is 0 ~ 8, so it should 0 ~ 8 in container also.
         brushSlotId = slotId;
+        this.inventory = inventory;
         addSlotsWithSlotBlocked(inventory, "slot_items", 0, SlotStrategy.simple(), List.of(brushSlotId));
         addSlots(inventory, "slots_inventory", 9, SlotStrategy.simple());
         playerSlotCount = slots.size();
@@ -44,6 +49,10 @@ public class BrushMenu extends AbstractWidgetMenu {
 
     public boolean isDrawable() {
         return !container.getItem(INK_SLOT).isEmpty() && !container.getItem(PAPER_SLOT).isEmpty();
+    }
+
+    public @Nullable BrushProfile getBrushProfile() {
+        return BrushItem.getProfile(inventory.getItem(brushSlotId));
     }
 
     @Override
@@ -96,7 +105,7 @@ public class BrushMenu extends AbstractWidgetMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return player.isAlive() && player.getInventory().getItem(brushSlotId).is(SBRItems.BRUSH.get());
+        return player.isAlive() && getBrushProfile() != null;
     }
 
     @Override

@@ -20,7 +20,10 @@ public class ZhTwLangProvider extends AbstractLanguageProvider {
         delegate.addItem(SBRItems.XUAN_PAPER, "宣紙");
         delegate.addItem(SBRItems.FILLED_XUAN_PAPER, "填充過的宣紙");
         delegate.addItem(SBRItems.INK_BOTTLE, "墨水瓶");
-        delegate.addItem(SBRItems.BRUSH, "毛筆");
+        delegate.addItem(SBRItems.BRUSH, "榜書筆");
+        delegate.addItem(SBRItems.SHORT_LANGHAO_BRUSH, "短鋒狼毫");
+        delegate.addItem(SBRItems.SMALL_YANGHAO_BRUSH, "短鋒羊毫");
+        delegate.addItem(SBRItems.LARGE_YANGHAO_BRUSH, "長鋒羊毫");
 
         delegate.addCustomStat(SBRStats.DRAW_BY_BRUSH, "作畫次數");
         delegate.addCustomStat(SBRStats.UNFOLD_FAN, "展開摺扇次數");

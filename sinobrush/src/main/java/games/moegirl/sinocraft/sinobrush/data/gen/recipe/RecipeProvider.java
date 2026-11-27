@@ -7,6 +7,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 public class RecipeProvider extends AbstractRecipeProvider {
@@ -39,15 +40,10 @@ public class RecipeProvider extends AbstractRecipeProvider {
                 .showNotification(true)
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SBRItems.BRUSH.get())
-                .pattern(" S")
-                .pattern("W ")
-                .define('S', Items.STICK)
-                .define('W', Items.WHITE_WOOL)
-                .unlockedBy("got_white_wool", has(Items.WHITE_WOOL))
-                .group(GROUP)
-                .showNotification(true)
-                .save(output);
+        brushRecipe(output, SBRItems.BRUSH.get(), Items.WHITE_WOOL, "got_white_wool", " S", "W ");
+        brushRecipe(output, SBRItems.SHORT_LANGHAO_BRUSH.get(), Items.RABBIT_HIDE, "got_rabbit_hide", " S", "W ");
+        brushRecipe(output, SBRItems.SMALL_YANGHAO_BRUSH.get(), Items.WHITE_WOOL, "got_white_wool", "S", "W");
+        brushRecipe(output, SBRItems.LARGE_YANGHAO_BRUSH.get(), Items.WHITE_WOOL, "got_white_wool", " S", "WS", "W ");
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, SBRItems.FOLDED_FAN.get())
                 .pattern("SPP")
@@ -57,6 +53,19 @@ public class RecipeProvider extends AbstractRecipeProvider {
                 .define('P', Items.PAPER)
                 .define('I', Items.IRON_NUGGET)
                 .unlockedBy("got_stick", has(Items.STICK))
+                .group(GROUP)
+                .showNotification(true)
+                .save(output);
+    }
+
+    private void brushRecipe(RecipeOutput output, Item brush, Item bristles, String unlockCriterion, String... pattern) {
+        var recipe = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, brush);
+        for (String row : pattern) {
+            recipe.pattern(row);
+        }
+        recipe.define('S', Items.STICK)
+                .define('W', bristles)
+                .unlockedBy(unlockCriterion, has(bristles))
                 .group(GROUP)
                 .showNotification(true)
                 .save(output);

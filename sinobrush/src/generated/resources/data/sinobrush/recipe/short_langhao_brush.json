@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "sinoseries:sinobrush",
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "minecraft:rabbit_hide"
+    }
+  },
+  "pattern": [
+    " S",
+    "W "
+  ],
+  "result": {
+    "count": 1,
+    "id": "sinobrush:short_langhao_brush"
+  }
+}
