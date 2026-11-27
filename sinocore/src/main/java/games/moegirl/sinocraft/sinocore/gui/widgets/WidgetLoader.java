@@ -13,6 +13,9 @@ import net.minecraft.server.packs.resources.Resource;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @SuppressWarnings("UnreachableCode")
@@ -54,10 +57,8 @@ public class WidgetLoader {
     public static synchronized Widgets loadWidgets(ResourceLocation name) {
         if (!FORCE_RELOAD_WIDGETS && WIDGETS.containsKey(name)) return (WIDGETS.get(name));
         ResourceLocation jsonFile = ResourceLocation.fromNamespaceAndPath(name.getNamespace(), name.getPath() + ".json");
-        Resource resource = Resources.getResourceManager()
-                .getResource(jsonFile)
-                .orElseThrow(() -> new RuntimeException("Failed to load widget " + name + ": " + jsonFile + " not found"));
-        try (BufferedReader reader = resource.openAsReader()) {
+        try (BufferedReader reader = openWidgetFile(jsonFile)
+                .orElseThrow(() -> new RuntimeException("Failed to load widget " + name + ": " + jsonFile + " not found"))) {
             JsonElement jsonElement = JsonParser.parseReader(reader);
             Widgets widgets = Widgets.CODEC.decode(JsonOps.INSTANCE, jsonElement)
                     .getOrThrow(err -> {
@@ -70,6 +71,27 @@ public class WidgetLoader {
         } catch (IOException e) {
             throw new RuntimeException("Failed to load widget " + name + " (" + jsonFile + ")", e);
         }
+    }
+
+    /**
+     * 客户端优先从资源管理器读取（允许资源包覆盖），其余情况回退到模组 classpath。
+     * <p>
+     * 专用服务器的资源管理器只包含 data 包，读不到 assets，因此不能依赖它加载 GUI 定义。
+     */
+    private static Optional<BufferedReader> openWidgetFile(ResourceLocation file) throws IOException {
+        if (SinoCorePlatform.isClient()) {
+            Optional<Resource> resource = Resources.getResourceManager().getResource(file);
+            if (resource.isPresent()) {
+                return Optional.of(resource.get().openAsReader());
+            }
+        }
+
+        InputStream stream = WidgetLoader.class.getClassLoader()
+                .getResourceAsStream("assets/" + file.getNamespace() + "/" + file.getPath());
+        if (stream == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8)));
     }
 
     /**
