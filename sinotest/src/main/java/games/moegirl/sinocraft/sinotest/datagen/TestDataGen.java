@@ -19,7 +19,6 @@ public class TestDataGen {
             gen.put(TestEnLanguageProvider::new);
             gen.put(TestZhLanguageProvider::new);
             gen.put(TestAdvancementProvider::new);
-            gen.put(TestBiomeModifierPriovider::new);
             Supplier<TestBlockTagsProvider> blockTags = gen.put(TestBlockTagsProvider::new);
             gen.put(TestFeatureProvider::new);
             gen.put(TestItemModelProvider::new);
