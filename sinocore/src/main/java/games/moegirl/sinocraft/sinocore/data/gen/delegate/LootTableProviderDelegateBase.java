@@ -32,8 +32,9 @@ import java.util.function.Supplier;
 
 public class LootTableProviderDelegateBase extends ProviderDelegateBase<LootTableProviderDelegateBase> {
 
-    protected final IBlockLootTableSubProvider blocks;
-    protected final IEntityLootTableSubProvider entities;
+    private final CompletableFuture<HolderLookup.Provider> registries;
+    private IBlockLootTableSubProvider blocks;
+    private IEntityLootTableSubProvider entities;
     // todo
     // LootContextParamSet 只是包含了一系列对象标记的集合，语义上不能表示 SubProvider 类型
     // 更换成 List<Pair<LootContextParamSet, SimpleLootTableSubProvider>> 是否更好一些
@@ -42,25 +43,38 @@ public class LootTableProviderDelegateBase extends ProviderDelegateBase<LootTabl
 
     protected LootTableProviderDelegateBase(DataProvider provider, String modId, CompletableFuture<HolderLookup.Provider> registries) {
         super(provider);
-        this.blocks = AbstractLootTableProvider.createBlockSubProvider(registries.getNow(null));
-        this.entities = AbstractLootTableProvider.createEntitySubProvider(registries.getNow(null));
+        this.registries = registries;
         this.modId = modId;
     }
 
+    private IBlockLootTableSubProvider blocks() {
+        if (blocks == null) {
+            blocks = AbstractLootTableProvider.createBlockSubProvider(registries.join());
+        }
+        return blocks;
+    }
+
+    private IEntityLootTableSubProvider entities() {
+        if (entities == null) {
+            entities = AbstractLootTableProvider.createEntitySubProvider(registries.join());
+        }
+        return entities;
+    }
+
     public void addBlock(Block block, LootTable.Builder table) {
-        blocks.add(block, table);
+        blocks().add(block, table);
     }
 
     public void addBlock(Supplier<? extends Block> block, LootTable.Builder table) {
-        blocks.add(block.get(), table);
+        blocks().add(block.get(), table);
     }
 
     public void addBlock(Block block) {
-        blocks.add(block);
+        blocks().add(block);
     }
 
     public void addBlock(Supplier<? extends Block> block) {
-        blocks.add(block.get());
+        blocks().add(block.get());
     }
 
     public void addBlocks(Map<Block, LootTable.Builder> blocks) {
@@ -73,16 +87,16 @@ public class LootTableProviderDelegateBase extends ProviderDelegateBase<LootTabl
 
     public void addBlocks(IRegistry<Block> register) {
         for (IRegRef<Block> entry : register.getEntries()) {
-            blocks.add(entry.get());
+            blocks().add(entry.get());
         }
     }
 
     public void addEntity(EntityType<?> entity, LootTable.Builder table) {
-        entities.add(entity, table);
+        entities().add(entity, table);
     }
 
     public void addEntities(Map<EntityType<?>, LootTable.Builder> tables) {
-        tables.forEach(entities::add);
+        tables.forEach(entities()::add);
     }
 
     public void addFishing(String name, LootTable.Builder table) {
@@ -110,7 +124,11 @@ public class LootTableProviderDelegateBase extends ProviderDelegateBase<LootTabl
     }
 
     public IBlockLootTableSubProvider getBlocks() {
-        return blocks;
+        return blocks();
+    }
+
+    public IEntityLootTableSubProvider getEntities() {
+        return entities();
     }
 
     // <editor-fold desc="Utility methods.">
@@ -134,7 +152,7 @@ public class LootTableProviderDelegateBase extends ProviderDelegateBase<LootTabl
                                                         IntegerProperty property, int value, int min, int max) {
         return LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1))
-                .when(blocks.ifBlockIs(block, property, value))
+                .when(blocks().ifBlockIs(block, property, value))
                 .add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max))));
     }
 
@@ -142,7 +160,7 @@ public class LootTableProviderDelegateBase extends ProviderDelegateBase<LootTabl
                                                            IntegerProperty property, int value, int min, int max) {
         return LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1))
-                .when(blocks.ifNot(blocks.ifBlockIs(block, property, value)))
+                .when(blocks().ifNot(blocks().ifBlockIs(block, property, value)))
                 .add(LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max))));
     }
 

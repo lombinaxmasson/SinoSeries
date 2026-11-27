@@ -15,12 +15,14 @@ public class NeoForgeLootTableProviderDelegate extends LootTableProviderDelegate
     }
 
     public void collectSubProviders(List<LootTableProvider.SubProviderEntry> tables) {
-        if (!blocks.isEmpty()) {
-            tables.add(new LootTableProvider.SubProviderEntry((registries) -> blocks.asProvider(), LootContextParamSets.BLOCK));
+        var blockProvider = getBlocks();
+        if (!blockProvider.isEmpty()) {
+            tables.add(new LootTableProvider.SubProviderEntry((registries) -> blockProvider.asProvider(), LootContextParamSets.BLOCK));
         }
 
-        if (!entities.isEmpty()) {
-            tables.add(new LootTableProvider.SubProviderEntry((registries) -> entities.asProvider(), LootContextParamSets.ENTITY));
+        var entityProvider = getEntities();
+        if (!entityProvider.isEmpty()) {
+            tables.add(new LootTableProvider.SubProviderEntry((registries) -> entityProvider.asProvider(), LootContextParamSets.ENTITY));
         }
 
         simple.forEach((params, provider) -> tables.add(new LootTableProvider.SubProviderEntry((registries) -> provider, params)));
