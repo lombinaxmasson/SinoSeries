@@ -230,7 +230,9 @@ public class MarbleBalustradeBlock extends Block implements SimpleWaterloggedBlo
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return updateShape(defaultBlockState(), context.getClickedPos(), context.getLevel());
+        BlockState state = defaultBlockState().setValue(BlockStateProperties.WATERLOGGED,
+                context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER);
+        return updateShape(state, context.getClickedPos(), context.getLevel());
     }
 
     private boolean canConnectTo(BlockState state, boolean isFaceSturdy, Direction direction) {

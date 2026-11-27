@@ -42,31 +42,26 @@ public class WoodenTableBlock extends Block {
         updateConnectState(level, pos);
     }
 
-    private void updateConnectState(Level level, BlockPos pos) {
-        updateConnectState(level, pos, new HashSet<>());
-    }
+    private void updateConnectState(Level level, BlockPos start) {
+        Set<BlockPos> visited = new HashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(start);
 
-    private void updateConnectState(Level level, BlockPos pos, Set<BlockPos> visited) {
-        var toVisit = new ArrayList<BlockPos>();
-        for (var x = -1; x <= 1; x++) {
-            for (var z = -1; z<= 1; z++) {
-                var neighbor = pos.offset(x, 0, z);
-                toVisit.add(neighbor);
-            }
-        }
-
-        for (var p : toVisit) {
-            if (visited.contains(p)) {
+        while (!queue.isEmpty()) {
+            var pos = queue.poll();
+            if (!visited.add(pos) || !isSameBlock(level, pos)) {
                 continue;
             }
 
-            visited.add(p);
-            if (!isSameBlock(level, p)) {
-                continue;
-            }
+            doUpdateState(level, pos);
 
-            doUpdateState(level, p);
-            updateConnectState(level, p, visited);
+            for (var x = -1; x <= 1; x++) {
+                for (var z = -1; z <= 1; z++) {
+                    if (x != 0 || z != 0) {
+                        queue.add(pos.offset(x, 0, z));
+                    }
+                }
+            }
         }
     }
 
@@ -95,7 +90,9 @@ public class WoodenTableBlock extends Block {
             }
         }
 
-        level.setBlock(pos, state, Block.UPDATE_ALL);
+        if (state != level.getBlockState(pos)) {
+            level.setBlock(pos, state, Block.UPDATE_ALL);
+        }
     }
 
     // </editor-fold>

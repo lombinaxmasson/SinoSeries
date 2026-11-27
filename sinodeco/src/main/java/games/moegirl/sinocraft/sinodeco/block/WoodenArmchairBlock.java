@@ -112,6 +112,10 @@ public class WoodenArmchairBlock extends HorizontalDirectionalBlock {
     @Override
     protected @NotNull InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                         Player player, BlockHitResult hitResult) {
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+
         var entities = level.getEntitiesOfClass(DummyChairEntity.class, new AABB(pos));
         if (!entities.isEmpty()) {
             return InteractionResult.FAIL;
@@ -123,6 +127,6 @@ public class WoodenArmchairBlock extends HorizontalDirectionalBlock {
         level.addFreshEntity(chair);
         player.startRiding(chair);
 
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.CONSUME;
     }
 }
