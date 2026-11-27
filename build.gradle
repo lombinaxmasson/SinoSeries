@@ -52,11 +52,6 @@ allprojects {
                 includeGroup "maven.modrinth"
             }
         }
-
-        maven {
-            name = 'Yuluo'
-            url = 'https://maven.yuluo.dev/repository/maven-public/'
-        }
     }
 }
 
@@ -115,6 +110,12 @@ subprojects {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         exclude('mod_desc.txt')
 
+        inputs.properties([
+                sinoseries_url: rootProject.sinoseries_url,
+                sinoseries_source: rootProject.sinoseries_source,
+                sinoseries_issues: rootProject.sinoseries_issues
+        ])
+
         from(rootProject.file('LICENSE'))
         from(rootProject.file('LICENSE_Apache_2.0.txt'))
         from(rootProject.file('LICENSE-CC_BY-NC-SA_4.0.txt'))
@@ -129,16 +130,17 @@ subprojects {
         repositories {
             mavenLocal()
 
-            maven {
-                name = 'YuluoMaven'
+            if (ENV.MOD_MAVEN_URL?.trim()) {
+                maven {
+                    name = 'SinoSeriesMaven'
+                    url = ENV.MOD_MAVEN_URL.trim()
 
-                def releaseUrl = 'https://maven.yuluo.dev/repository/maven-releases/'
-                def snapshotUrl = 'https://maven.yuluo.dev/repository/maven-snapshots/'
-                url = ENV.MOD_RELEASE ? releaseUrl : snapshotUrl
-
-                credentials {
-                    username Objects.requireNonNullElse(System.getenv('MOD_MAVEN_USER'), '')
-                    password Objects.requireNonNullElse(System.getenv('MOD_MAVEN_PASS'), '')
+                    if (ENV.MOD_MAVEN_USER) {
+                        credentials {
+                            username = ENV.MOD_MAVEN_USER
+                            password = ENV.MOD_MAVEN_PASS
+                        }
+                    }
                 }
             }
         }

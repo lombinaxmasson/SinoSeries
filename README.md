@@ -16,4 +16,4 @@ Current Minecraft Version: **1.21.1**
 
 ## Discussions & Issues / 讨论和问题
 特性讨论、建议：[Discussions](https://github.com/orgs/SinoCraftProject/discussions)  
-问题反馈：[Issues](https://github.com/SinoCraftProject/SinoSeries/issues)
+问题反馈：[Issues](https://github.com/lombinaxmasson/SinoSeries/issues)

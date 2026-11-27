@@ -15,14 +15,23 @@ unifiedPublishing {
             }
         }
 
-        curseforge {
-            token = Objects.requireNonNullElse(System.getenv('CURSEFORGE_TOKEN'), "")
-            id = parent.curseforge_project_id
+        def release = System.getenv('MOD_RELEASE')
+        def curseforgeId = System.getenv('CURSEFORGE_PROJECT_ID')?.trim()
+        def curseforgeToken = System.getenv('CURSEFORGE_TOKEN')
+        if (release && curseforgeId && curseforgeToken) {
+            curseforge {
+                token = curseforgeToken
+                id = curseforgeId
+            }
         }
 
-        modrinth {
-            token = Objects.requireNonNullElse(System.getenv('MODRINTH_TOKEN'), "")
-            id = parent.modrinth_project_id
+        def modrinthId = System.getenv('MODRINTH_PROJECT_ID')?.trim()
+        def modrinthToken = System.getenv('MODRINTH_TOKEN')
+        if (release && modrinthId && modrinthToken) {
+            modrinth {
+                token = modrinthToken
+                id = modrinthId
+            }
         }
     }
 }
