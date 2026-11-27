@@ -14,6 +14,6 @@ public class TestBiomeModifierPriovider extends AbstractBiomeModifierProvider {
 
     @Override
     protected void registerBiomeModifiers() {
-        add(new Feature(TestKeys.TEST_FEATURE, GenerationStep.Decoration.UNDERGROUND_ORES, BiomeTags.IS_OVERWORLD));
+        add(new Feature(TestKeys.TEST_PLACED_FEATURE, GenerationStep.Decoration.UNDERGROUND_ORES, BiomeTags.IS_OVERWORLD));
     }
 }

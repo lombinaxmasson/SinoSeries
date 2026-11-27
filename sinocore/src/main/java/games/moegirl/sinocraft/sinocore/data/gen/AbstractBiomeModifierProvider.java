@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -41,7 +41,7 @@ public abstract class AbstractBiomeModifierProvider implements ISinoDataProvider
         registerBiomeModifiers();
         Path path = output.getOutputFolder(PackOutput.Target.DATA_PACK)
                 .resolve(modId)
-                .resolve("forge")
+                .resolve("neoforge")
                 .resolve("biome_modifier");
         return CompletableFuture.allOf(features.stream()
                 .map(f -> beginWriteFeature(f, path, cachedOutput))
@@ -55,7 +55,7 @@ public abstract class AbstractBiomeModifierProvider implements ISinoDataProvider
 
     private CompletableFuture<?> beginWriteFeature(Feature f, Path parentDir, CachedOutput output) {
         JsonObject json = new JsonObject();
-        json.addProperty("type", "forge:add_features");
+        json.addProperty("type", "neoforge:add_features");
         json.add("biomes", GSON.toJsonTree(f.hasBiomes()
                 ? f.biomes().stream().map(k -> k.location().toString())
                 : f.hasTag() ? "#" + f.biomesTag().location() : null));
@@ -77,16 +77,16 @@ public abstract class AbstractBiomeModifierProvider implements ISinoDataProvider
         features.add(f);
     }
 
-    public record Feature(ResourceKey<ConfiguredFeature<?, ?>> feature, GenerationStep.Decoration step,
+    public record Feature(ResourceKey<PlacedFeature> feature, GenerationStep.Decoration step,
                           @Nullable TagKey<Biome> biomesTag,
                           List<ResourceKey<Biome>> biomes) {
 
         @SafeVarargs
-        public Feature(ResourceKey<ConfiguredFeature<?, ?>> feature, GenerationStep.Decoration step, ResourceKey<Biome>... biomes) {
+        public Feature(ResourceKey<PlacedFeature> feature, GenerationStep.Decoration step, ResourceKey<Biome>... biomes) {
             this(feature, step, null, List.of(biomes));
         }
 
-        public Feature(ResourceKey<ConfiguredFeature<?, ?>> feature, GenerationStep.Decoration step, TagKey<Biome> biomesTag) {
+        public Feature(ResourceKey<PlacedFeature> feature, GenerationStep.Decoration step, TagKey<Biome> biomesTag) {
             this(feature, step, biomesTag, List.of());
         }
 
