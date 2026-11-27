@@ -4,6 +4,7 @@ import com.google.common.primitives.Bytes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import games.moegirl.sinocraft.sinobrush.SBRConstants;
+import games.moegirl.sinocraft.sinobrush.drawing.DrawingPixels;
 import games.moegirl.sinocraft.sinobrush.drawing.DrawingVersion;
 import games.moegirl.sinocraft.sinobrush.drawing.MutableDrawing;
 import games.moegirl.sinocraft.sinocore.helper.data.DataComponentHelper;
@@ -87,7 +88,7 @@ public record Drawing(int version, Component title, Component author,
     };
 
     public MutableDrawing toMutable() {
-        return new MutableDrawing();
+        return new MutableDrawing(version, title, author, date, pixels, width, height, paperColor, inkColor);
     }
 
     public ZonedDateTime getZonedDate() {
@@ -114,7 +115,7 @@ public record Drawing(int version, Component title, Component author,
     }
 
     public byte getPixel(int x, int y) {
-        return getPixel(x * width() + y);
+        return getPixel(DrawingPixels.index(x, y, width, height));
     }
 
     public static final Drawing DEFAULT = new Drawing();

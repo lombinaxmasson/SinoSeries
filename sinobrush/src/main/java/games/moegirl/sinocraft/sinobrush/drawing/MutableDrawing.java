@@ -57,16 +57,16 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
 
     private long date = 1680220800;   // 2023.3.31 8:00 by default.
 
-    private byte[] pixels = new byte[0];
+    private byte[] pixels;
 
-    private int width = SBRConstants.DRAWING_MIN_LENGTH;
-    private int height = SBRConstants.DRAWING_MIN_LENGTH;
+    private int width;
+    private int height;
 
     private int paperColor = SBRConstants.COLOR_WHITE;
     private int inkColor = SBRConstants.COLOR_BLACK;
 
     public MutableDrawing() {
-        this(16, 16);
+        this(SBRConstants.DRAWING_MIN_LENGTH, SBRConstants.DRAWING_MIN_LENGTH);
     }
 
     public MutableDrawing(int width, int height) {
@@ -82,12 +82,11 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
                    long date, byte[] pixels,
                    int width, int height,
                    int paperColor, int inkColor) {
-        this(width, height);
+        replacePixels(width, height, pixels);
         this.version = DrawingVersion.from(version);
         this.title = title;
         this.author = author;
         this.date = date;
-        this.pixels = pixels;
         this.paperColor = paperColor;
         this.inkColor = inkColor;
     }
@@ -148,20 +147,19 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public byte getPixel(int index) {
-        if (index < 0 || index >= getPixels().length) {
-            //throw new IllegalArgumentException("Index out of pixels bound: " + index);
+        if (index < 0 || index >= pixels.length) {
             return 0;
         }
 
-        return getPixels()[index];
+        return pixels[index];
     }
 
     public byte getPixel(int x, int y) {
-        return getPixel(x * getWidth() + y);
+        return getPixel(DrawingPixels.index(x, y, width, height));
     }
 
     public void setPixels(byte[] pixels) {
-        this.pixels = pixels;
+        replacePixels(width, height, pixels);
     }
 
     public void setPixel(int index, byte value) {
@@ -173,15 +171,15 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
             throw new IllegalArgumentException("Value out of colors min bound: " + value);
         }
 
-        if (index < 0 || index >= getPixels().length) {
+        if (index < 0 || index >= pixels.length) {
             throw new IllegalArgumentException("Index out of pixels bound: " + index);
         }
 
-        getPixels()[index] = value;
+        pixels[index] = value;
     }
 
     public void setPixel(int x, int y, byte value) {
-        setPixel(x * getWidth() + y, value);
+        setPixel(DrawingPixels.index(x, y, width, height), value);
     }
 
     public boolean isEmpty() {
@@ -199,10 +197,7 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public void setWidth(int w) {
-        if (w <= 0 || w > SBRConstants.DRAWING_MAX_LENGTH) {
-            throw new IllegalArgumentException("Invalid drawing width: " + w);
-        }
-        this.width = w;
+        resize(w, height);
     }
 
     public int getHeight() {
@@ -210,31 +205,37 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public void setHeight(int h) {
-        if (h <= 0 || h > SBRConstants.DRAWING_MAX_LENGTH) {
-            throw new IllegalArgumentException("Invalid drawing height: " + h);
-        }
-        this.height = h;
+        resize(width, h);
     }
 
     public void resize(int w, int h) {
         if (!SBRConstants.isValidDrawingSize(w, h)) {
             throw new IllegalArgumentException("Invalid drawing size: " + w + "x" + h);
         }
-
-        var pixels = new byte[w * h];
-        // qyl27: Cut it!
-        int copyWidth = Math.min(w, getWidth());
-        int copyHeight = Math.min(h, getHeight());
-        int oldWidth = getWidth();
-        for (int i = 0; i < copyWidth; i++) {
-            for (int j = 0; j < copyHeight; j++) {
-                pixels[i * w + j] = getPixels()[i * oldWidth + j];
-            }
+        if (w == width && h == height) {
+            return;
         }
 
-        setPixels(pixels);
-        setWidth(w);
-        setHeight(h);
+        var resized = new byte[w * h];
+        int copyWidth = Math.min(w, width);
+        int copyHeight = Math.min(h, height);
+        for (int x = 0; x < copyWidth; x++) {
+            System.arraycopy(pixels, DrawingPixels.index(x, 0, width, height),
+                    resized, DrawingPixels.index(x, 0, w, h), copyHeight);
+        }
+
+        pixels = resized;
+        width = w;
+        height = h;
+    }
+
+    private void replacePixels(int width, int height, byte[] pixels) {
+        if (!SBRConstants.isValidDrawingSize(width, height)) {
+            throw new IllegalArgumentException("Invalid drawing size: " + width + "x" + height);
+        }
+        this.pixels = Arrays.copyOf(pixels, width * height);
+        this.width = width;
+        this.height = height;
     }
 
     public int getPaperColor() {
@@ -283,16 +284,9 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
 
         var size = tag.getCompound(SBRConstants.TagName.DRAWING_SIZE);
         var x = size.getInt(SBRConstants.TagName.DRAWING_SIZE_X);
-        if (x != 0) {
-            setWidth(x);
-        }
         var y = size.getInt(SBRConstants.TagName.DRAWING_SIZE_Y);
-        if (y != 0) {
-            setHeight(y);
-        }
-
-        var pixels = tag.getByteArray(SBRConstants.TagName.DRAWING_PIXELS);
-        setPixels(pixels);
+        replacePixels(x == 0 ? width : x, y == 0 ? height : y,
+                tag.getByteArray(SBRConstants.TagName.DRAWING_PIXELS));
 
         var color = tag.getCompound(SBRConstants.TagName.DRAWING_COLOR);
         var paper = color.getInt(SBRConstants.TagName.DRAWING_COLOR_PAPER);
@@ -315,7 +309,7 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
         size.putInt(SBRConstants.TagName.DRAWING_SIZE_Y, getHeight());
         tag.put(SBRConstants.TagName.DRAWING_SIZE, size);
 
-        tag.putByteArray(SBRConstants.TagName.DRAWING_PIXELS, getPixels());
+        tag.putByteArray(SBRConstants.TagName.DRAWING_PIXELS, pixels.clone());
 
         var color = new CompoundTag();
         color.putInt(SBRConstants.TagName.DRAWING_COLOR_PAPER, getPaperColor());
@@ -336,6 +330,6 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public Drawing toImmutable() {
-        return new Drawing(version.getVersion(), title, author, date, pixels, width, height, paperColor, inkColor);
+        return new Drawing(version.getVersion(), title, author, date, pixels.clone(), width, height, paperColor, inkColor);
     }
 }
