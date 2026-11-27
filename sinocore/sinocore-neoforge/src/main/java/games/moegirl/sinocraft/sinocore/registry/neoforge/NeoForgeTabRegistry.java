@@ -27,6 +27,7 @@ public class NeoForgeTabRegistry implements ITabRegistry {
     private final IEventBus bus;
     private final DeferredRegister<CreativeModeTab> dr;
     private final Map<ResourceLocation, IRegRef<CreativeModeTab>> refs = new HashMap<>();
+    private boolean registered;
 
     NeoForgeTabRegistry(String modId) {
         this.modId = modId;
@@ -41,6 +42,10 @@ public class NeoForgeTabRegistry implements ITabRegistry {
 
     @Override
     public void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
         dr.register(bus);
     }
 

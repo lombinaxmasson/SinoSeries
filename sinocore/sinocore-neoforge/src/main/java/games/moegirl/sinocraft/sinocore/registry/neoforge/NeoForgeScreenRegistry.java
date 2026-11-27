@@ -26,6 +26,7 @@ public class NeoForgeScreenRegistry implements IScreenRegistry {
     private final String modId;
     private final IEventBus bus;
     private final List<Pair<IRegRef<MenuType<?>>, IScreenFactory<?>>> screens = new ArrayList<>();
+    private boolean registered;
 
     public NeoForgeScreenRegistry(String modId) {
         this.modId = modId;
@@ -39,6 +40,10 @@ public class NeoForgeScreenRegistry implements IScreenRegistry {
 
     @Override
     public void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
         bus.addListener((Consumer<RegisterMenuScreensEvent>) event -> {
             for (Pair<IRegRef<MenuType<?>>, IScreenFactory<?>> screen : screens) {
                 event.register(screen.getFirst().get(), new ScreenFactoryWrapper(screen.getSecond()));

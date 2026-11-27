@@ -11,6 +11,7 @@ public class FabricCommandRegister implements ICommandRegistry {
     private final List<Command> commands = new ArrayList<>();
 
     private final String modId;
+    private boolean registered;
 
     public FabricCommandRegister(String modId) {
         this.modId = modId;
@@ -23,6 +24,10 @@ public class FabricCommandRegister implements ICommandRegistry {
 
     @Override
     public void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             for (Command command : commands) {
                 command.register(dispatcher, registryAccess, environment);

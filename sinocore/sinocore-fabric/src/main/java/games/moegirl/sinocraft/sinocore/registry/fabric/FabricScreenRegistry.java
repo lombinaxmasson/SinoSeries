@@ -21,6 +21,7 @@ public class FabricScreenRegistry implements IScreenRegistry {
     private final List<Pair<IRegRef<MenuType<?>>, IScreenFactory<?>>> screens = new ArrayList<>();
 
     private final String modId;
+    private boolean registered;
 
     public FabricScreenRegistry(String modId) {
         this.modId = modId;
@@ -33,6 +34,10 @@ public class FabricScreenRegistry implements IScreenRegistry {
 
     @Override
     public void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
         for (Pair<IRegRef<MenuType<?>>, IScreenFactory<?>> screen : screens) {
             MenuScreens.register(screen.getFirst().get(), new ScreenFactoryWrapper(screen.getSecond()));
         }

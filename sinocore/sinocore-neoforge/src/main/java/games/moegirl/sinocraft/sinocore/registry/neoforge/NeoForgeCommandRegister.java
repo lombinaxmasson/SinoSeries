@@ -17,6 +17,7 @@ public class NeoForgeCommandRegister implements ICommandRegistry {
     private final List<Command> commands = new ArrayList<>();
 
     private final String modId;
+    private boolean registered;
 
     public NeoForgeCommandRegister(String modId) {
         this.modId = modId;
@@ -29,6 +30,10 @@ public class NeoForgeCommandRegister implements ICommandRegistry {
 
     @Override
     public void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
         NeoForge.EVENT_BUS.addListener((Consumer<RegisterCommandsEvent>) event -> {
             CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
             Commands.CommandSelection selection = event.getCommandSelection();
