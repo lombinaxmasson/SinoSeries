@@ -146,7 +146,7 @@ subprojects {
 
     tasks.publishUnified.doFirst {
         if (!ENV.MOD_RELEASE) {
-            println 'Hint: Not running in release mode, do NOT use publishUnified.'
+            throw new GradleException('publishUnified requires MOD_RELEASE to be set.')
         }
     }
 }
