@@ -45,9 +45,8 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
     private CanvasWidget canvas;
     private ContainerListener containerListener;
 
-    private boolean hasInitialized = false;
     private boolean isSaving = false;
-    private int selectedColor = 0;
+    private int selectedColor = 15;
 
     public BrushScreen(BrushMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -55,6 +54,8 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
 
     @Override
     protected void init() {
+        var previousCanvas = canvas;
+        var previousTitle = title;
         super.init();
         LocalPlayer player = Minecraft.getInstance().player;
         assert player != null;
@@ -84,7 +85,7 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         canvas = new CanvasWidget(this, rect.getX() + leftPos, rect.getY() + topPos, rect.getWidth(), rect.getHeight());
 
         addRenderableWidget(canvas);
-        selectColor(15);
+        selectColor(selectedColor);
 
         if (containerListener != null) {
             menu.container.removeListener(containerListener);
@@ -100,17 +101,20 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         };
         menu.container.addListener(containerListener);
 
-        if (!hasInitialized) {
+        if (previousCanvas != null) {
+            canvas.setDrawing(previousCanvas.getDrawing());
+            title.setValue(previousTitle.getValue());
+        } else {
             var drawing = CanvasStashHelper.unstashCanvas(Minecraft.getInstance());
             if (drawing != null) {
                 canvas.getDrawing().setWidth(drawing.getWidth());
                 canvas.getDrawing().setHeight(drawing.getHeight());
                 canvas.getDrawing().setPixels(drawing.getPixels());
-                updateCanvas();
             }
         }
 
-        hasInitialized = true;
+        btnBrush.active = !isSaving;
+        updateCanvas();
     }
 
     @Override
