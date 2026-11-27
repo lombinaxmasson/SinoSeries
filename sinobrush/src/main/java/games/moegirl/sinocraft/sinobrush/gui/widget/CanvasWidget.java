@@ -141,20 +141,18 @@ public class CanvasWidget extends AbstractWidget {
     }
 
     private void setPixel(double mouseX, double mouseY, int color) {
-        var pixelW = getWidth() / Math.max(1.0, drawing.getWidth());
-        var pixelH = getHeight() / Math.max(1.0, drawing.getHeight());
-
-        var i = (int) Math.floor((mouseX - getX()) / pixelW);
-        var j = (int) Math.floor((mouseY - getY()) / pixelH);
+        var i = getPixelCoordinate(mouseX - getX(), getWidth(), drawing.getWidth());
+        var j = getPixelCoordinate(mouseY - getY(), getHeight(), drawing.getHeight());
         getDrawing().setPixel(i, j, (byte) color);
     }
 
     private byte pickColor(double mouseX, double mouseY) {
-        var pixelW = getWidth() / Math.max(1.0, drawing.getWidth());
-        var pixelH = getHeight() / Math.max(1.0, drawing.getHeight());
-
-        var i = (int) Math.floor((mouseX - getX()) / pixelW);
-        var j = (int) Math.floor((mouseY - getY()) / pixelH);
+        var i = getPixelCoordinate(mouseX - getX(), getWidth(), drawing.getWidth());
+        var j = getPixelCoordinate(mouseY - getY(), getHeight(), drawing.getHeight());
         return getDrawing().getPixel(i, j);
+    }
+
+    private static int getPixelCoordinate(double offset, int guiSize, int pixelCount) {
+        return (int) Math.floor(offset / DrawingRenderer.getGuiPixelSize(guiSize, pixelCount));
     }
 }

@@ -20,20 +20,26 @@ public class DrawingRenderer {
                                    MutableDrawing drawing, float partialTick) {
         guiGraphics.fill(x, y, x + width, y + height, ColorHelper.rgbToARGB(drawing.getPaperColor()));
 
-        var pW = width / Math.max(1, drawing.getWidth());
-        var pH = height / Math.max(1, drawing.getHeight());
+        var pW = getGuiPixelSize(width, drawing.getWidth());
+        var pH = getGuiPixelSize(height, drawing.getHeight());
         if (!drawing.isEmpty()) {
             try (var ignored = GLSwitcher.blend().enable()) {
                 for (var i = 0; i < drawing.getWidth(); i++) {
+                    var minX = (float) (x + i * pW);
+                    var maxX = (float) (x + (i + 1) * pW);
                     for (var j = 0; j < drawing.getHeight(); j++) {
-                        var pX = x + (i * pW);
-                        var pY = y + (j * pH);
+                        var minY = (float) (y + j * pH);
+                        var maxY = (float) (y + (j + 1) * pH);
                         var color = drawing.getPixel(i, j);
-                        fillGuiRect(guiGraphics, pX, pY, pX + pW, pY + pH, ColorHelper.pixelColorToARGB(color, drawing.getInkColor()));
+                        fillGuiRect(guiGraphics, minX, minY, maxX, maxY, ColorHelper.pixelColorToARGB(color, drawing.getInkColor()));
                     }
                 }
             }
         }
+    }
+
+    public static double getGuiPixelSize(int guiSize, int pixelCount) {
+        return guiSize / (double) Math.max(1, pixelCount);
     }
 
     private static final float HANDHELD_PAPER_SIZE = 16;
