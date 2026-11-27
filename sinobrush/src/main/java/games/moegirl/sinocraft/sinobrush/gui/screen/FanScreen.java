@@ -1,5 +1,6 @@
 package games.moegirl.sinocraft.sinobrush.gui.screen;
 
+import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinobrush.client.FanRenderer;
 import games.moegirl.sinocraft.sinobrush.network.Common2FanLines;
 import games.moegirl.sinocraft.sinocore.gui.widgets.entry.TextureEntry;
@@ -93,7 +94,7 @@ public class FanScreen extends Screen {
             Component component = getComponentAt(currentLine);
             String content = component.getString();
             if (!content.isEmpty()) {
-                lines.set(currentLine, Component.literal(content.substring(0, content.length() - 1)));
+                lines.set(currentLine, Component.literal(content.substring(0, content.offsetByCodePoints(content.length(), -1))));
                 isChanged = true;
             } else if (currentLine > 0) {
                 previousLine();
@@ -111,9 +112,11 @@ public class FanScreen extends Screen {
                     nextLine();
                 }
             } else {
-                Component component = getComponentAt(currentLine);
-                lines.set(currentLine, Component.literal(component.getString() + codePoint));
-                isChanged = true;
+                String content = getComponentAt(currentLine).getString();
+                if (content.length() < SBRConstants.MAX_FAN_LINE_LENGTH) {
+                    lines.set(currentLine, Component.literal(content + codePoint));
+                    isChanged = true;
+                }
             }
             return true;
         }
@@ -130,7 +133,7 @@ public class FanScreen extends Screen {
     @Override
     public void onClose() {
         if (isChanged) {
-            NetworkManager.sendToServer(new Common2FanLines(lines));
+            NetworkManager.sendToServer(new Common2FanLines(lines.stream().map(Component::getString).toList()));
         }
         super.onClose();
     }

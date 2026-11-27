@@ -15,12 +15,17 @@ public class SBRConstants {
     public static final int XUAN_PAPER_MAX_EXPEND = 2;  // 16 << 2 = 64 is large enough, we needn't more.
     public static final int DRAWING_MIN_LENGTH = 16;
     public static final int DRAWING_MAX_LENGTH = DRAWING_MIN_LENGTH << XUAN_PAPER_MAX_EXPEND;
+    public static final int MAX_DRAWING_TITLE_LENGTH = 32;
 
     public static final int MAX_FAN_LINES = 21;
+    public static final int MAX_FAN_LINE_LENGTH = 64;
 
     public static boolean isValidDrawingSize(int width, int height) {
-        return width > 0 && height > 0
-                && width <= DRAWING_MAX_LENGTH && height <= DRAWING_MAX_LENGTH;
+        return isValidDrawingLength(width) && isValidDrawingLength(height);
+    }
+
+    public static boolean isValidDrawingLength(int length) {
+        return length > 0 && length <= DRAWING_MAX_LENGTH;
     }
 
     public static class TagName {

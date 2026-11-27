@@ -80,6 +80,7 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         colorButtons[14] = addButton("button_color_14", btn -> selectColor(14));
         colorButtons[15] = addButton("button_color_15", btn -> selectColor(15));
         title = addEditBox("file_name");
+        title.setMaxLength(SBRConstants.MAX_DRAWING_TITLE_LENGTH);
 
         var rect = (RectEntry) widgets.getWidget("canvas");
         canvas = new CanvasWidget(this, rect.getX() + leftPos, rect.getY() + topPos, rect.getWidth(), rect.getHeight());
@@ -154,8 +155,9 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
 
     private void saveCanvas(Button button) {
         var drawing = canvas.getDrawing();
-        drawing.setTitle(title.getValue());
-        C2SSaveDrawPacket packet = new C2SSaveDrawPacket(drawing, menu.brushSlotId);
+        String name = title.getValue();
+        drawing.setTitle(name);
+        var packet = new C2SSaveDrawPacket(name, drawing.getWidth(), drawing.getHeight(), drawing.getPixels().clone());
         NetworkManager.sendToServer(packet);
         beginSaving();
     }

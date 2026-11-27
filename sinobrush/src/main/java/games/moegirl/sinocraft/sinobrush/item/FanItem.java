@@ -6,7 +6,7 @@ import games.moegirl.sinocraft.sinobrush.item.component.SBRDataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -60,7 +60,9 @@ public class FanItem extends Item {
             tooltip.add(Component.translatable(SBRConstants.Translation.DESCRIPTION_FOLDED_FAN_1).withStyle(ChatFormatting.GRAY));
         } else {
             tooltip.add(Component.translatable(SBRConstants.Translation.DESCRIPTION_FAN_EMPTY).withStyle(ChatFormatting.GRAY));
-            tooltip.addAll(lines.stream().map(l -> MutableComponent.create(l.getContents()).withStyle(ChatFormatting.GRAY)).toList());
+            for (var line : lines) {
+                tooltip.add(Component.literal(getLineText(line)).withStyle(ChatFormatting.GRAY));
+            }
         }
     }
 
@@ -90,6 +92,22 @@ public class FanItem extends Item {
     public static List<Component> getLines(ItemStack stack) {
         var data = FanData.get(stack);
         return data.lines();
+    }
+
+    public static String getLineText(Component line) {
+        // Older items can contain rich components. Inscriptions display only literal text.
+        if (!(line.getContents() instanceof PlainTextContents literal)) {
+            return "";
+        }
+        String text = literal.text();
+        int end = SBRConstants.MAX_FAN_LINE_LENGTH;
+        if (text.length() <= end) {
+            return text;
+        }
+        if (Character.isSurrogatePair(text.charAt(end - 1), text.charAt(end))) {
+            end--;
+        }
+        return text.substring(0, end);
     }
 
     public static void setLines(ItemStack stack, List<Component> lines) {

@@ -2,6 +2,7 @@ package games.moegirl.sinocraft.sinobrush.item.component;
 
 import com.google.common.primitives.Bytes;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinobrush.drawing.DrawingPixels;
@@ -45,6 +46,10 @@ public record Drawing(int version, Component title, Component author,
         this(version, title, author, date, Bytes.toArray(pixels), width, height, paperColor, inkColor);
     }
 
+    private static final Codec<Integer> DRAWING_LENGTH_CODEC = Codec.INT.validate(length ->
+            SBRConstants.isValidDrawingLength(length) ? DataResult.success(length)
+                    : DataResult.error(() -> "Invalid drawing side length: " + length));
+
     public static final Codec<Drawing> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.INT.fieldOf("version").forGetter(Drawing::version),
@@ -52,8 +57,8 @@ public record Drawing(int version, Component title, Component author,
                     ComponentSerialization.CODEC.fieldOf("author").forGetter(Drawing::author),
                     Codec.LONG.fieldOf("date").forGetter(Drawing::date),
                     Codec.BYTE.listOf().fieldOf("pixels").forGetter(d -> Bytes.asList(d.pixels())),
-                    Codec.INT.fieldOf("width").forGetter(Drawing::width),
-                    Codec.INT.fieldOf("height").forGetter(Drawing::height),
+                    DRAWING_LENGTH_CODEC.fieldOf("width").forGetter(Drawing::width),
+                    DRAWING_LENGTH_CODEC.fieldOf("height").forGetter(Drawing::height),
                     Codec.INT.fieldOf("paperColor").forGetter(Drawing::paperColor),
                     Codec.INT.fieldOf("inkColor").forGetter(Drawing::inkColor)
             ).apply(instance, Drawing::new)

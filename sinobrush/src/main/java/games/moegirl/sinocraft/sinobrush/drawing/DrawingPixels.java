@@ -1,7 +1,13 @@
 package games.moegirl.sinocraft.sinobrush.drawing;
 
+import games.moegirl.sinocraft.sinobrush.SBRConstants;
+
 public final class DrawingPixels {
     private DrawingPixels() {
+    }
+
+    public static boolean isValidColor(byte value) {
+        return value >= SBRConstants.DRAWING_COLOR_MIN && value <= SBRConstants.DRAWING_COLOR_MAX;
     }
 
     public static int index(int x, int y, int width, int height) {

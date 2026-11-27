@@ -6,8 +6,6 @@ import games.moegirl.sinocraft.sinocore.gui.menu.IExtraDataMenuProvider;
 import games.moegirl.sinocraft.sinocore.gui.menu.MenuHelper;
 import games.moegirl.sinocraft.sinocore.network.NetworkManager;
 import io.netty.buffer.Unpooled;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -40,7 +38,8 @@ public class BrushItem extends Item {
             // Fan editing.
             var offHand = player.getOffhandItem();
             if (usedHand == InteractionHand.MAIN_HAND && offHand.is(SBRItems.FAN.get())) {
-                NetworkManager.send(new Common2FanLines(FanItem.getLines(offHand)), serverPlayer);
+                var lines = FanItem.getLines(offHand).stream().map(FanItem::getLineText).toList();
+                NetworkManager.send(new Common2FanLines(lines), serverPlayer);
                 return InteractionResultHolder.success(player.getItemInHand(usedHand));
             }
 

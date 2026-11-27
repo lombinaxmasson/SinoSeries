@@ -29,7 +29,7 @@ public class FoldedFanItem extends FanItem {
             tooltip.add(Component.translatable(SBRConstants.Translation.DESCRIPTION_FOLDED_FAN_2).withStyle(ChatFormatting.GRAY));
         } else {
             String wrote = lines.stream()
-                    .map(Component::getString)
+                    .map(FanItem::getLineText)
                     .collect(Collectors.joining(" "));
             tooltip.add(Component.translatable(SBRConstants.Translation.DESCRIPTION_FAN_WROTE, wrote)
                     .withStyle(ChatFormatting.GRAY));

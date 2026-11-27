@@ -6,13 +6,8 @@ import games.moegirl.sinocraft.sinocore.data.migratable.IDataMigratable;
 import games.moegirl.sinocraft.sinocore.data.serializable.ICompoundTagSerializable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
-import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -21,34 +16,6 @@ import java.util.Arrays;
 
 public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable<Void, Void> {
     public static final MutableDrawing EMPTY = new MutableDrawing();
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, MutableDrawing> STREAM_CODEC = new StreamCodec<>() {
-        @Override
-        public @NotNull MutableDrawing decode(RegistryFriendlyByteBuf buf) {
-            return new MutableDrawing(ByteBufCodecs.VAR_INT.decode(buf),
-                    ComponentSerialization.STREAM_CODEC.decode(buf),
-                    ComponentSerialization.STREAM_CODEC.decode(buf),
-                    ByteBufCodecs.VAR_LONG.decode(buf),
-                    ByteBufCodecs.BYTE_ARRAY.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf));
-        }
-
-        @Override
-        public void encode(RegistryFriendlyByteBuf buf, MutableDrawing drawing) {
-            ByteBufCodecs.VAR_INT.encode(buf, drawing.getVersion().getVersion());
-            ComponentSerialization.STREAM_CODEC.encode(buf, drawing.getTitle());
-            ComponentSerialization.STREAM_CODEC.encode(buf, drawing.getAuthor());
-            ByteBufCodecs.VAR_LONG.encode(buf, drawing.getDate());
-            ByteBufCodecs.BYTE_ARRAY.encode(buf, drawing.getPixels());
-            ByteBufCodecs.VAR_INT.encode(buf, drawing.getWidth());
-            ByteBufCodecs.VAR_INT.encode(buf, drawing.getHeight());
-            ByteBufCodecs.VAR_INT.encode(buf, drawing.getPaperColor());
-            ByteBufCodecs.VAR_INT.encode(buf, drawing.getInkColor());
-        }
-    };
 
     private DrawingVersion version = DrawingVersion.latest();
 
@@ -163,12 +130,8 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
     }
 
     public void setPixel(int index, byte value) {
-        if (value > SBRConstants.DRAWING_COLOR_MAX) {
-            throw new IllegalArgumentException("Value out of colors max bound: " + value);
-        }
-
-        if (value < SBRConstants.DRAWING_COLOR_MIN) {
-            throw new IllegalArgumentException("Value out of colors min bound: " + value);
+        if (!DrawingPixels.isValidColor(value)) {
+            throw new IllegalArgumentException("Invalid drawing pixel value: " + value);
         }
 
         if (index < 0 || index >= pixels.length) {
@@ -234,6 +197,9 @@ public class MutableDrawing implements ICompoundTagSerializable, IDataMigratable
             throw new IllegalArgumentException("Invalid drawing size: " + width + "x" + height);
         }
         this.pixels = Arrays.copyOf(pixels, width * height);
+        for (int i = 0; i < this.pixels.length; i++) {
+            this.pixels[i] = (byte) Math.clamp(this.pixels[i], SBRConstants.DRAWING_COLOR_MIN, SBRConstants.DRAWING_COLOR_MAX);
+        }
         this.width = width;
         this.height = height;
     }
