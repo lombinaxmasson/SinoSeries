@@ -20,7 +20,7 @@ loom {
             runDir = 'run/server'
         }
 
-        project.rootProject.ext.subModProjects.each { Project p ->
+        project.rootProject.ext.commonModProjects.each { Project p ->
             "data_${p.modid}" {
                 data()
 
