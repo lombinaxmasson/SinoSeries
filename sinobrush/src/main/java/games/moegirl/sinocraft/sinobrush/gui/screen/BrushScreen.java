@@ -175,10 +175,12 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
             ext = "." + ext;
         }
 
-        assert minecraft != null;
-        assert minecraft.player != null;
+        if (minecraft == null || minecraft.player == null) {
+            throw new IOException("Player is not available");
+        }
         var player = minecraft.player;
-        var saveDir = new File(minecraft.gameDirectory, "sinoseries/sinobrush/drawings").toPath();
+        var saveDir = new File(minecraft.gameDirectory, "sinoseries/sinobrush/drawings")
+                .toPath().toAbsolutePath().normalize();
         Files.createDirectories(saveDir);
         var title = this.title.getValue();
         if (title.isBlank()) {
