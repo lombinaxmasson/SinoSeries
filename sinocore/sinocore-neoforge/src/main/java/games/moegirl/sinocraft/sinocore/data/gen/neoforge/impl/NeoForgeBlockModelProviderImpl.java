@@ -64,7 +64,6 @@ public class NeoForgeBlockModelProviderImpl extends BlockModelProvider {
                 .map(Supplier::get)
                 .map(o -> (Block) o)
                 .forEach(this::genDefaultBlockModel);
-        delegate.generateData();
     }
 
     protected void genDefaultBlockModel(Block block) {
