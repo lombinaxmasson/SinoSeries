@@ -14,6 +14,5 @@ public class TestBlockStateProvider extends BlockStateProvider {
     @Override
     protected void registerStatesAndModels() {
         cubeAll(TestRegistry.TEST_BLOCK.get());
-        simpleBlock(TestRegistry.TEST_BLOCK.get());
     }
 }
