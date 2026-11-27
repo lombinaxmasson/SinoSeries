@@ -17,15 +17,20 @@ public class SinoCore {
 
     static {
         var properties = new Properties();
-        String version;
-        ZonedDateTime buildTime;
-        try {
-            properties.load(SinoCore.class.getResourceAsStream("/build_info.properties"));
-            version = properties.getProperty("full_version");
-            buildTime = ZonedDateTime.parse(properties.getProperty("build_time"));
-        } catch (Exception ignored) {
-            version = "Unknown";
-            buildTime = null;
+        String version = "Unknown";
+        ZonedDateTime buildTime = null;
+        try (var stream = SinoCore.class.getResourceAsStream("/build_info.properties")) {
+            if (stream == null) {
+                throw new IllegalStateException("build_info.properties is missing");
+            }
+            properties.load(stream);
+            version = properties.getProperty("full_version", "Unknown");
+            var time = properties.getProperty("build_time");
+            if (time != null) {
+                buildTime = ZonedDateTime.parse(time);
+            }
+        } catch (Exception e) {
+            LOGGER.warn("Failed to read build_info.properties", e);
         }
         BUILD_TIME = buildTime;
         VERSION = version;

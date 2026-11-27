@@ -19,10 +19,15 @@ public interface IScreenRegistry extends IRegistrable<Screen> {
     interface IScreenFactory<T extends AbstractContainerMenu> {
 
         default void fromPacket(Component title, MenuType<T> type, Minecraft mc, int windowId) {
-            assert mc.player != null;
+            if (mc.player == null) {
+                throw new IllegalStateException("Cannot open a menu without a local player");
+            }
             T menu = type.create(windowId, mc.player.getInventory());
             Screen screen = this.create(menu, mc.player.getInventory(), title);
-            mc.player.containerMenu = ((MenuAccess<?>) screen).getMenu();
+            if (!(screen instanceof MenuAccess<?> access)) {
+                throw new IllegalStateException("Screen " + screen.getClass().getName() + " does not implement MenuAccess");
+            }
+            mc.player.containerMenu = access.getMenu();
             mc.setScreen(screen);
         }
 
