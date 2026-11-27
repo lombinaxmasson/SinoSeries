@@ -39,5 +39,28 @@ public class BlockTagsProvider extends AbstractBlockTagsProvider {
         tag(BlockTags.WALL_SIGNS).add(SDBlocks.PEACH_WALL_SIGN.get());
         tag(BlockTags.CEILING_HANGING_SIGNS).add(SDBlocks.PEACH_HANGING_SIGN.get());
         tag(BlockTags.WALL_HANGING_SIGNS).add(SDBlocks.PEACH_WALL_HANGING_SIGN.get());
+
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(SDBlocks.MARBLE_BLOCK.get(), SDBlocks.CHISELED_MARBLE.get(),
+                SDBlocks.MARBLE_PILLAR.get(), SDBlocks.MARBLE_STAIRS.get(), SDBlocks.MARBLE_SLAB.get(),
+                SDBlocks.SMOOTH_MARBLE.get(), SDBlocks.SMOOTH_MARBLE_STAIRS.get(), SDBlocks.SMOOTH_MARBLE_SLAB.get(),
+                SDBlocks.MARBLE_BRICKS.get(), SDBlocks.MARBLE_BALUSTRADE.get());
+
+        tag(BlockTags.MINEABLE_WITH_AXE).add(
+                SDBlocks.ACACIA_WOOD_TABLE.get(), SDBlocks.BAMBOO_WOOD_TABLE.get(), SDBlocks.BIRCH_WOOD_TABLE.get(),
+                SDBlocks.CHERRY_WOOD_TABLE.get(), SDBlocks.CRIMSON_WOOD_TABLE.get(), SDBlocks.DARK_OAK_WOOD_TABLE.get(),
+                SDBlocks.JUNGLE_WOOD_TABLE.get(), SDBlocks.MANGROVE_WOOD_TABLE.get(), SDBlocks.OAK_WOOD_TABLE.get(),
+                SDBlocks.SPRUCE_WOOD_TABLE.get(), SDBlocks.WARPED_WOOD_TABLE.get(), SDBlocks.PEACH_WOOD_TABLE.get(),
+                SDBlocks.ACACIA_WOOD_ARMCHAIR.get(), SDBlocks.BAMBOO_WOOD_ARMCHAIR.get(), SDBlocks.BIRCH_WOOD_ARMCHAIR.get(),
+                SDBlocks.CHERRY_WOOD_ARMCHAIR.get(), SDBlocks.CRIMSON_WOOD_ARMCHAIR.get(), SDBlocks.DARK_OAK_WOOD_ARMCHAIR.get(),
+                SDBlocks.JUNGLE_WOOD_ARMCHAIR.get(), SDBlocks.MANGROVE_WOOD_ARMCHAIR.get(), SDBlocks.OAK_WOOD_ARMCHAIR.get(),
+                SDBlocks.SPRUCE_WOOD_ARMCHAIR.get(), SDBlocks.WARPED_WOOD_ARMCHAIR.get(), SDBlocks.PEACH_WOOD_ARMCHAIR.get(),
+                SDBlocks.PEACH_LOG.get(), SDBlocks.PEACH_WOOD.get(), SDBlocks.STRIPPED_PEACH_LOG.get(),
+                SDBlocks.STRIPPED_PEACH_WOOD.get(), SDBlocks.PEACH_PLANKS.get(), SDBlocks.PEACH_STAIRS.get(),
+                SDBlocks.PEACH_SLAB.get(), SDBlocks.PEACH_FENCE.get(), SDBlocks.PEACH_FENCE_GATE.get(),
+                SDBlocks.PEACH_DOOR.get(), SDBlocks.PEACH_TRAPDOOR.get(), SDBlocks.PEACH_PRESSURE_PLATE.get(),
+                SDBlocks.PEACH_BUTTON.get(), SDBlocks.PEACH_SIGN.get(), SDBlocks.PEACH_WALL_SIGN.get(),
+                SDBlocks.PEACH_HANGING_SIGN.get(), SDBlocks.PEACH_WALL_HANGING_SIGN.get(), SDBlocks.PEACH_CHEST.get());
+
+        tag(BlockTags.MINEABLE_WITH_HOE).add(SDBlocks.PEACH_LEAVES.get());
     }
 }

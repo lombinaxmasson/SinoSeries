@@ -14,6 +14,7 @@ public class SDData {
         DataGeneratorManager.createDataGenerator(SinoDeco.MODID, (gen) -> {
             gen.put(ForgeProvider::new);
             gen.put(ItemModelProvider::new);
+            gen.put(SDLootTableProvider::new);
 
             var blockProvider = gen.put(BlockTagsProvider::new);
             gen.put(context -> new ItemTagsProvider(context, blockProvider.get()));

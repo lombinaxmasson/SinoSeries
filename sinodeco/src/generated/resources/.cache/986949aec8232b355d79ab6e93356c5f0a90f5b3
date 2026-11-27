@@ -1,8 +1,11 @@
-// 1.21.1	2025-01-18T15:17:03.2389755	Tags for Block: sinodeco
+// 1.21.1	2026-11-27T19:03:38.1287869	Tags for Block: sinodeco
 c6ffb4c6ff913bdd820669c191765d4b302379c1 data/minecraft/tags/block/ceiling_hanging_signs.json
 5d64c2a1e3730e4a5b9fd6e88e12029883fe4994 data/minecraft/tags/block/fence_gates.json
 0563d86813c9290bee7c7c1cb77ce9fed67e74cc data/minecraft/tags/block/leaves.json
 40a8387366f2fbe921d67dda410f5e701d02313b data/minecraft/tags/block/logs_that_burn.json
+80ecab751b9bf6c28dbec63d27f8b404d00990c8 data/minecraft/tags/block/mineable/axe.json
+0563d86813c9290bee7c7c1cb77ce9fed67e74cc data/minecraft/tags/block/mineable/hoe.json
+eef6657cd1296aafa685144b6b2cafd97d9feec6 data/minecraft/tags/block/mineable/pickaxe.json
 65a3359d548c04a3dedde0af7b8a22097aa98592 data/minecraft/tags/block/overworld_natural_logs.json
 23dc049dcbff9ae31908a09547a8ddfe2b2dba1f data/minecraft/tags/block/planks.json
 fd0f3a9eb7d611b6eb589e334762d5fcf5dda382 data/minecraft/tags/block/saplings.json
