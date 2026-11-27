@@ -95,6 +95,10 @@ subprojects {
     java {
         withSourcesJar()
 
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
@@ -110,6 +114,10 @@ subprojects {
     processResources {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         exclude('mod_desc.txt')
+
+        from(rootProject.file('LICENSE'))
+        from(rootProject.file('LICENSE_Apache_2.0.txt'))
+        from(rootProject.file('LICENSE-CC_BY-NC-SA_4.0.txt'))
     }
 
     tasks.withType(JavaCompile).configureEach {
