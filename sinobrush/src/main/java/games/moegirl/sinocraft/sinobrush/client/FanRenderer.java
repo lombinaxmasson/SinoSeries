@@ -1,5 +1,6 @@
 package games.moegirl.sinocraft.sinobrush.client;
 
+import com.google.common.base.Suppliers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinobrush.SinoBrush;
@@ -14,19 +15,17 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import org.apache.logging.log4j.util.Lazy;
 import org.joml.Matrix4f;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * 扇子渲染：模型本体按默认方式绘制，额外把扇面上的题字渲染在扇形平面上。
@@ -43,7 +42,7 @@ public class FanRenderer extends BlockEntityWithoutLevelRenderer {
             ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
             ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
 
-    public static final Lazy<Widgets> TEXTURE = Lazy.lazy(() -> WidgetLoader.loadWidgets(ResourceLocation.fromNamespaceAndPath(SinoBrush.MODID, "textures/gui/fan")));
+    public static final Supplier<Widgets> TEXTURE = Suppliers.memoize(() -> WidgetLoader.loadWidgets(ResourceLocation.fromNamespaceAndPath(SinoBrush.MODID, "textures/gui/fan")));
 
     public static final double[] LINE_X_IN_HAND = {0.440, 0.400, 0.350, 0.310, 0.270, 0.220, 0.170, 0.110, 0.050, -0.010, -0.080, -0.150, -0.220, -0.280, -0.330, -0.380, -0.420, -0.450, -0.470, -0.510, -0.540};
     public static final double[] LINE_Y_IN_HAND = {0.060, 0.080, 0.090, 0.110, 0.140, 0.160, 0.180, 0.200, 0.220, 0.220, 0.210, 0.200, 0.170, 0.150, 0.130, 0.120, 0.080, 0.060, 0.030, 0.010, -0.030};
@@ -59,40 +58,49 @@ public class FanRenderer extends BlockEntityWithoutLevelRenderer {
 
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        if (stack.isEmpty() || DEFAULT_FAN_MODEL == null) return;
-
-        // 进入时 poseStack 已经带着物品展示变换，先退回一层，让 ItemRenderer.render
-        // 重新施加同一变换来绘制模型本体；结尾再补一层供调用方 popPose。
-        poseStack.popPose();
+        BakedModel model = DEFAULT_FAN_MODEL;
+        if (stack.isEmpty() || model == null) return;
 
         boolean leftHand = displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
                 || displayContext == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
-        ItemRenderer renderer = Minecraft.getInstance().getItemRenderer();
-        renderer.render(stack, displayContext, leftHand, poseStack, buffer, packedLight, packedOverlay, DEFAULT_FAN_MODEL);
+        Minecraft minecraft = Minecraft.getInstance();
+        poseStack.pushPose();
+        try {
+            // 外层模型已滤掉展示变换，物品渲染器只移动了模型原点。恢复原点后由原模型施加展示变换。
+            poseStack.translate(0.5f, 0.5f, 0.5f);
+            minecraft.getItemRenderer().render(stack, displayContext, leftHand, poseStack, buffer, packedLight, packedOverlay, model);
 
-        List<Component> lines = FanItem.getLines(stack);
-        if (TEXT_TO_RENDER.contains(displayContext) && !lines.isEmpty()) {
-            Font font = Minecraft.getInstance().font;
-            ItemTransform transform = DEFAULT_FAN_MODEL.getTransforms().getTransform(displayContext);
-            transform.apply(leftHand, poseStack);
-            poseStack.mulPose(new Matrix4f().rotate((float) Math.toRadians(-45), 0, 0, 1));
-            for (int i = 0; i < Math.min(lines.size(), MAX_DISPLAY_LINES); i++) {
-                float r = (float) Math.toRadians(LINE_R_IN_HAND[i]);
-                poseStack.pushPose();
+            if (TEXT_TO_RENDER.contains(displayContext)) {
+                List<Component> lines = FanItem.getLines(stack);
+                if (!lines.isEmpty()) {
+                    model.getTransforms().getTransform(displayContext).apply(leftHand, poseStack);
+                    renderLinesInHand(lines, minecraft.font, poseStack, buffer, packedLight);
+                }
+            }
+        } finally {
+            poseStack.popPose();
+        }
+    }
+
+    private void renderLinesInHand(List<Component> lines, Font font, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.mulPose(new Matrix4f().rotate((float) Math.toRadians(-45), 0, 0, 1));
+        for (int i = 0; i < Math.min(lines.size(), MAX_DISPLAY_LINES); i++) {
+            float r = (float) Math.toRadians(LINE_R_IN_HAND[i]);
+            poseStack.pushPose();
+            try {
                 poseStack.translate(LINE_X_IN_HAND[i], LINE_Y_IN_HAND[i], 0.05);
                 poseStack.scale(0.003f, -0.003f, 1);
                 poseStack.mulPose(new Matrix4f().rotate(r, 0, 0, 1));
                 drawCharactersInHand(lines.get(i), font, poseStack, buffer, packedLight);
+            } finally {
                 poseStack.popPose();
             }
         }
-
-        poseStack.pushPose();
     }
 
     private void drawCharactersInHand(Component text, Font font, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         int y = 0;
-        for (char c : text.getString().toCharArray()) {
+        for (char c : FanItem.getLineText(text).toCharArray()) {
             String s = String.valueOf(c);
             int w = font.width(s);
             int h = font.wordWrapHeight(s, w);

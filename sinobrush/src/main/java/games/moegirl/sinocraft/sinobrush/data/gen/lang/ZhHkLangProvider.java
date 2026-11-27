@@ -36,7 +36,7 @@ public class ZhHkLangProvider extends AbstractLanguageProvider {
         delegate.add(SBRConstants.Translation.DESCRIPTION_FOLDED_FAN_1, "展此扇，上有淡墨河山");
         delegate.add(SBRConstants.Translation.DESCRIPTION_FOLDED_FAN_2, "攜此扇，無懼此生風雨");
         delegate.add(SBRConstants.Translation.DESCRIPTION_FAN_EMPTY, "一把摺扇");
-        delegate.add(SBRConstants.Translation.DESCRIPTION_FAN_WROTE, "一把摺扇，上面寫着一些字");
+        delegate.add(SBRConstants.Translation.DESCRIPTION_FAN_WROTE, "一把摺扇，上面寫着：%s");
 
         delegate.add(SBRConstants.Translation.DESCRIPTION_ITEM_COLORED, "已染色 (%1$s,%2$s,%3$s)");
         delegate.add(SBRConstants.Translation.DESCRIPTION_XUAN_PAPER_EXPENDED, "已擴展 %1$s 次");

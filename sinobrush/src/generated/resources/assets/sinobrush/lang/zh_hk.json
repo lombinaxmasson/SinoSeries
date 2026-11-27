@@ -15,7 +15,7 @@
   "sinobrush.advancement.unfold_fan.description": "此展摺扇，此任平生不懼風與雪",
   "sinobrush.advancement.unfold_fan.name": "俠肝義膽",
   "sinobrush.description.fan.empty": "一把摺扇",
-  "sinobrush.description.fan.wrote": "一把摺扇，上面寫着一些字",
+  "sinobrush.description.fan.wrote": "一把摺扇，上面寫着：%s",
   "sinobrush.description.filled_xuan_paper.size": "寬 %1$s，高 %2$s",
   "sinobrush.description.folded_fan.1": "展此扇，上有淡墨河山",
   "sinobrush.description.folded_fan.2": "攜此扇，無懼此生風雨",
