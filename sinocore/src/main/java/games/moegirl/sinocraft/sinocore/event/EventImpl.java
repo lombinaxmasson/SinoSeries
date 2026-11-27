@@ -9,7 +9,7 @@ public class EventImpl<ARGS, HANDLER extends IEventHandler<ARGS>> implements IEv
 
     @Override
     public ARGS invoke(ARGS eventArgs) {
-        for (var listener : listeners) {
+        for (var listener : listeners.stream().sorted().toList()) {
             listener.accept(eventArgs);
         }
         return eventArgs;
@@ -32,7 +32,7 @@ public class EventImpl<ARGS, HANDLER extends IEventHandler<ARGS>> implements IEv
 
     @Override
     public List<HANDLER> getListeners() {
-        return listeners.stream().toList();
+        return listeners.stream().sorted().toList();
     }
 
     @Override

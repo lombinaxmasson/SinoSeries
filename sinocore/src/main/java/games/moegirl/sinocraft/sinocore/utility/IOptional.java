@@ -26,7 +26,7 @@ public interface IOptional<T> {
     }
 
     default Stream<T> stream() {
-        return isPresent() ? Stream.generate(this::get) : Stream.empty();
+        return isPresent() ? Stream.of(get()) : Stream.empty();
     }
 
     default T orElse(T value) {

@@ -35,13 +35,23 @@ public final class ProviderList implements DataProvider {
     @Override
     public CompletableFuture<?> run(CachedOutput output) {
         return CompletableFuture.runAsync(() -> {
+            RuntimeException failure = null;
             for (DataProvider p : providers) {
                 try {
                     LOGGER.info("  Run {}", p.getName());
                     p.run(output).get();
-                } catch (InterruptedException | ExecutionException e) {
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("Interrupted while running provider " + p.getName(), e);
+                } catch (ExecutionException e) {
                     LOGGER.error("  Failed to run provider {}", p.getName(), e);
+                    if (failure == null) {
+                        failure = new RuntimeException("Failed to run provider " + p.getName(), e);
+                    }
                 }
+            }
+            if (failure != null) {
+                throw failure;
             }
         });
     }

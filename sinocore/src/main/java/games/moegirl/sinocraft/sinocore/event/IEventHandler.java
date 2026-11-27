@@ -12,6 +12,6 @@ public interface IEventHandler<ARGS> extends Consumer<ARGS>, Comparable<IEventHa
 
     @Override
     default int compareTo(@NotNull IEventHandler<ARGS> other) {
-        return Integer.compare(this.getPriority().getValue(), other.getPriority().getValue());
+        return Integer.compare(other.getPriority().getValue(), this.getPriority().getValue());
     }
 }

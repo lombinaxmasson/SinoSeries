@@ -13,6 +13,8 @@ import net.minecraft.stats.Stats;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 public class NeoForgeCustomStatRegistry implements ICustomStatRegistry {
@@ -20,6 +22,7 @@ public class NeoForgeCustomStatRegistry implements ICustomStatRegistry {
     private final IRegistry<ResourceLocation> reg;
     private final IEventBus bus;
     private final String modId;
+    private final Map<ResourceLocation, StatFormatter> formatters = new HashMap<>();
 
     public NeoForgeCustomStatRegistry(String modId) {
         this.reg = new NeoForgeRegistry<>(modId, Registries.CUSTOM_STAT);
@@ -42,6 +45,7 @@ public class NeoForgeCustomStatRegistry implements ICustomStatRegistry {
     public ResourceLocation register(String name, StatFormatter statFormatter) {
         ResourceLocation statKey = ResourceLocation.fromNamespaceAndPath(modId, name);
         reg.register(name, Suppliers.ofInstance(statKey));
+        formatters.put(statKey, statFormatter);
         return statKey;
     }
 
@@ -61,6 +65,7 @@ public class NeoForgeCustomStatRegistry implements ICustomStatRegistry {
     }
 
     private void onSetup(FMLCommonSetupEvent event) {
-        reg.getEntries().forEach(r -> Stats.CUSTOM.get(r.get()));
+        reg.getEntries().forEach(r -> Stats.CUSTOM.get(r.get(),
+                formatters.getOrDefault(r.get(), StatFormatter.DEFAULT)));
     }
 }
