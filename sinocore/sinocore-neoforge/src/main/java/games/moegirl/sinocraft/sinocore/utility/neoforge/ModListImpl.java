@@ -8,8 +8,6 @@ import net.neoforged.fml.loading.FMLLoader;
 import java.io.FileInputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.nio.file.spi.FileSystemProvider;
 import java.util.ArrayList;
@@ -71,19 +69,17 @@ public class ModListImpl {
                     .stream()
                     .map(d -> Class.forName(layer, d.clazz().getClassName()))
                     .map(this::getPathByClass)
+                    .distinct()
                     .toList();
         }
 
         private Path getPathByClass(Class<?> mainClass) {
             try {
                 var uri = mainClass.getProtectionDomain().getCodeSource().getLocation().toURI();
-                FileSystem fs;
                 if ("file".equalsIgnoreCase(uri.getScheme())) {
-                    fs = FileSystems.getFileSystem(uri);
-                } else {
-                    fs = UFSP.getFileSystem(uri);
+                    return Path.of(uri);
                 }
-                return fs.getPath("/");
+                return UFSP.getFileSystem(uri).getPath("/");
             } catch (URISyntaxException ex) {
                 throw new RuntimeException(ex);
             }
