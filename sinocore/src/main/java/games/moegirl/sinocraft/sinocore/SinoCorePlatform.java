@@ -11,6 +11,11 @@ public class SinoCorePlatform {
     }
 
     @ExpectPlatform
+    public static boolean isClient() {
+        throw new AssertionError();
+    }
+
+    @ExpectPlatform
     public static boolean isDevelopmentEnvironment() {
         throw new AssertionError();
     }

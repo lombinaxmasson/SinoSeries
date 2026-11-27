@@ -15,6 +15,10 @@ public class SinoCorePlatformImpl {
         return SERVER;
     }
 
+    public static boolean isClient() {
+        return FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT;
+    }
+
     public static boolean isDevelopmentEnvironment() {
         return FabricLoader.getInstance().isDevelopmentEnvironment();
     }

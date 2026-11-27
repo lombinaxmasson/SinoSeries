@@ -10,6 +10,10 @@ public class SinoCorePlatformImpl {
         return ServerLifecycleHooks.getCurrentServer();
     }
 
+    public static boolean isClient() {
+        return FMLLoader.getDist().isClient();
+    }
+
     public static boolean isDevelopmentEnvironment() {
         return !FMLLoader.isProduction();
     }
