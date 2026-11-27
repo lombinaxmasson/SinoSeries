@@ -46,7 +46,8 @@ public class WidgetLoader {
         }
     }
 
-    private static final Map<ResourceLocation, Widgets> WIDGETS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Widgets> WIDGETS = new HashMap<>();
+    private static final Map<ResourceLocation, Widgets> BUNDLED_WIDGETS = new HashMap<>();
 
     /**
      * 从 GUI json 文件加载 Widgets 对象
@@ -55,9 +56,24 @@ public class WidgetLoader {
      * @return 从 resources 中加载的 Widgets 对象
      */
     public static synchronized Widgets loadWidgets(ResourceLocation name) {
-        if (!FORCE_RELOAD_WIDGETS && WIDGETS.containsKey(name)) return (WIDGETS.get(name));
+        if (!SinoCorePlatform.isClient()) {
+            return loadBundledWidgets(name);
+        }
+        return loadWidgets(name, WIDGETS, true);
+    }
+
+    /** Loads the layout shipped with the mod on either side. */
+    public static synchronized Widgets loadBundledWidgets(ResourceLocation name) {
+        return loadWidgets(name, BUNDLED_WIDGETS, false);
+    }
+
+    private static Widgets loadWidgets(ResourceLocation name, Map<ResourceLocation, Widgets> cache, boolean allowOverrides) {
+        Widgets cached = cache.get(name);
+        if (!FORCE_RELOAD_WIDGETS && cached != null) {
+            return cached;
+        }
         ResourceLocation jsonFile = ResourceLocation.fromNamespaceAndPath(name.getNamespace(), name.getPath() + ".json");
-        try (BufferedReader reader = openWidgetFile(jsonFile)
+        try (BufferedReader reader = openWidgetFile(jsonFile, allowOverrides)
                 .orElseThrow(() -> new RuntimeException("Failed to load widget " + name + ": " + jsonFile + " not found"))) {
             JsonElement jsonElement = JsonParser.parseReader(reader);
             Widgets widgets = Widgets.CODEC.decode(JsonOps.INSTANCE, jsonElement)
@@ -66,7 +82,7 @@ public class WidgetLoader {
                     })
                     .getFirst();
             widgets.setTexture(ResourceLocation.fromNamespaceAndPath(name.getNamespace(), name.getPath() + ".png"));
-            WIDGETS.put(name, widgets);
+            cache.put(name, widgets);
             return widgets;
         } catch (IOException e) {
             throw new RuntimeException("Failed to load widget " + name + " (" + jsonFile + ")", e);
@@ -78,8 +94,8 @@ public class WidgetLoader {
      * <p>
      * 专用服务器的资源管理器只包含 data 包，读不到 assets，因此不能依赖它加载 GUI 定义。
      */
-    private static Optional<BufferedReader> openWidgetFile(ResourceLocation file) throws IOException {
-        if (SinoCorePlatform.isClient()) {
+    private static Optional<BufferedReader> openWidgetFile(ResourceLocation file, boolean allowOverrides) throws IOException {
+        if (allowOverrides) {
             Optional<Resource> resource = Resources.getResourceManager().getResource(file);
             if (resource.isPresent()) {
                 return Optional.of(resource.get().openAsReader());
@@ -102,6 +118,11 @@ public class WidgetLoader {
         WIDGETS.clear();
         for (ResourceLocation name : names) {
             loadWidgets(name);
+        }
+        List<ResourceLocation> bundledNames = new ArrayList<>(BUNDLED_WIDGETS.keySet());
+        BUNDLED_WIDGETS.clear();
+        for (ResourceLocation name : bundledNames) {
+            loadBundledWidgets(name);
         }
     }
 

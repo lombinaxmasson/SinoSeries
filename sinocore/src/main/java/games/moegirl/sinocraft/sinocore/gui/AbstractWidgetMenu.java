@@ -17,20 +17,39 @@ import java.util.List;
 public abstract class AbstractWidgetMenu extends AbstractContainerMenu {
 
     protected final Widgets widgets;
+    private final Widgets slotLayout;
 
     protected AbstractWidgetMenu(@Nullable MenuType<?> menuType, int containerId, Widgets widgets) {
+        this(menuType, containerId, widgets, widgets);
+    }
+
+    private AbstractWidgetMenu(@Nullable MenuType<?> menuType, int containerId, Widgets widgets, Widgets slotLayout) {
         super(menuType, containerId);
         this.widgets = widgets;
+        this.slotLayout = slotLayout;
     }
 
     protected AbstractWidgetMenu(@Nullable MenuType<?> menuType, int containerId, ResourceLocation widgetsName) {
-        this(menuType, containerId, WidgetLoader.loadWidgets(widgetsName));
+        this(menuType, containerId, WidgetLoader.loadWidgets(widgetsName), WidgetLoader.loadBundledWidgets(widgetsName));
     }
 
     protected <C extends Container> Slot addSlot(C container, String slotName, int index, SlotStrategy<C> slotType) {
-        SlotEntry entry = (SlotEntry) widgets.getWidget(slotName);
+        SlotEntry entry = (SlotEntry) slotLayout.getWidget(slotName);
+        if (widgets.containsWidget(slotName) && widgets.getWidget(slotName) instanceof SlotEntry appearance) {
+            entry = appearance;
+        }
         Slot slot = slotType.createSlot(container, index, entry.getX(), entry.getY());
         return addSlot(slot);
+    }
+
+    private SlotsEntry getSlotGroup(String name) {
+        SlotsEntry layout = (SlotsEntry) slotLayout.getWidget(name);
+        // Pack layouts can position slots, but the bundled layout defines the menu's slot indexes.
+        if (widgets.containsWidget(name) && widgets.getWidget(name) instanceof SlotsEntry appearance
+                && appearance.slotCount() == layout.slotCount()) {
+            return appearance;
+        }
+        return layout;
     }
 
     private void addSlotInternal(SlotStrategy<Container> slotType, Container container, int slot, int x, int y) {
@@ -46,7 +65,7 @@ public abstract class AbstractWidgetMenu extends AbstractContainerMenu {
      * @param slotStrategy Strategy of slot.
      */
     protected void addSlots(Container container, String name, int beginIndex, SlotStrategy<Container> slotStrategy) {
-        SlotsEntry slots = (SlotsEntry) widgets.getWidget(name);
+        SlotsEntry slots = getSlotGroup(name);
         for (int i = 0; i < slots.slotCount(); i++) {
             SlotEntry slotEntry = slots.getSlot(i);
             addSlotInternal(slotStrategy, container, beginIndex + i, slotEntry.getX(), slotEntry.getY());
@@ -64,7 +83,7 @@ public abstract class AbstractWidgetMenu extends AbstractContainerMenu {
      */
     protected void addSlotsWithSlotBlocked(Container container, String name, int beginIndex,
                                            SlotStrategy<Container> defaultStrategy, List<Integer> blocked) {
-        SlotsEntry slots = (SlotsEntry) widgets.getWidget(name);
+        SlotsEntry slots = getSlotGroup(name);
         for (int i = 0; i < slots.slotCount(); i++) {
             SlotEntry slotEntry = slots.getSlot(i);
             var Strategy = blocked.contains(beginIndex + i) ? SlotStrategy.blockAll() : defaultStrategy;

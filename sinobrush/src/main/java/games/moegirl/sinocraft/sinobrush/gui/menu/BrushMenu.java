@@ -23,6 +23,7 @@ public class BrushMenu extends AbstractWidgetMenu {
     public final SimpleContainer container = new SimpleContainer(3);
 
     public final int brushSlotId;
+    private final int playerSlotCount;
 
     public BrushMenu(int id, Inventory inventory, int slotId) {
         super(SBRMenu.BRUSH_PAPER.get(), id, ResourceLocation.fromNamespaceAndPath("sinobrush", "textures/gui/brush"));
@@ -31,6 +32,7 @@ public class BrushMenu extends AbstractWidgetMenu {
         brushSlotId = slotId;
         addSlotsWithSlotBlocked(inventory, "slot_items", 0, SlotStrategy.simple(), List.of(brushSlotId));
         addSlots(inventory, "slots_inventory", 9, SlotStrategy.simple());
+        playerSlotCount = slots.size();
         addSlot(container, "slot_ink", INK_SLOT, SlotStrategy.insertFilter(SBRItems.INK_BOTTLE));
         addSlot(container, "slot_paper", PAPER_SLOT, SlotStrategy.insertFilter(SBRItems.XUAN_PAPER));
         addSlot(container, "slot_drawing", DRAW_SLOT, SlotStrategy.onlyTake());
@@ -50,26 +52,22 @@ public class BrushMenu extends AbstractWidgetMenu {
         var stack = slot.getItem();
         var changed = false;
 
-        if (index >= 0 && index < 36) {
+        if (index < playerSlotCount) {
             if (stack.is(SBRItems.INK_BOTTLE.get())) {
                 changed = insertItemToContainer(stack, INK_SLOT);
             } else if (stack.is(SBRItems.XUAN_PAPER.get())) {
                 changed = insertItemToContainer(stack, PAPER_SLOT);
             }
-        } else if (index >= 36 && index < 39) {
-            changed = moveItemStackTo(stack, 0, 36, false);
+        } else {
+            changed = moveItemStackTo(stack, 0, playerSlotCount, false);
         }
 
-        if (changed) {
-            slot.setChanged();
-            slot.onTake(player, stack);
-        }
-
-        if (index >= 0 && index < 36 && !changed) {
-            // qyl27: Fix for something stu**d brute in vanilla.
+        if (!changed) {
             return ItemStack.EMPTY;
         }
 
+        slot.setChanged();
+        slot.onTake(player, stack);
         return stack;
     }
 
