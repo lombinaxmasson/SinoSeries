@@ -4,7 +4,6 @@ import games.moegirl.sinocraft.sinocore.utility.ModList;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,7 +48,7 @@ public class ModListImpl {
             List<Path> paths = container.getRootPaths();
             // 首先，Mod 必须得有个根路径
             if (paths.isEmpty()) throw new RuntimeException("Mod " + getName() + " has no root path");
-            String joinedPath = String.join(File.separator, subPaths);
+            String joinedPath = String.join("/", subPaths);
             for (Path path : paths) {
                 // 有多个路径的话，找一个存在的
                 Path resolve = path.resolve(joinedPath);
