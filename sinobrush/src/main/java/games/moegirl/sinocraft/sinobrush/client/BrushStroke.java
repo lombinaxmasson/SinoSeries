@@ -5,12 +5,16 @@ import games.moegirl.sinocraft.sinobrush.drawing.DrawingPixels;
 import games.moegirl.sinocraft.sinobrush.drawing.MutableDrawing;
 import games.moegirl.sinocraft.sinobrush.item.BrushProfile;
 
+import java.util.SplittableRandom;
+
 public final class BrushStroke {
 
     private static final double BASE_STAMP_SPACING = 0.35;
     private static final double FULL_SPEED_IN_PAPER_LENGTHS_PER_SECOND = 1.5;
     private static final double DRY_START_SPEED = 0.30;
     private static final double DRY_FULL_SPEED = 0.65;
+    private static final double MAX_DRY_INK_LOSS = 0.80;
+    private static final int BRISTLE_GAP_COUNT = 4;
 
     private record Tip(double radius, double hardCore, double speedNarrowing, double stretch,
                        double speedInkLoss, double turnSpread, double tailLength, boolean dry) {
@@ -30,17 +34,48 @@ public final class BrushStroke {
         }
     }
 
+    private record BristleGap(double offset, double halfWidth, double spacing, double phase, int seed) {
+        private double coverage(double distance, double across, double pixelHalfWidth) {
+            double cycle = distance / spacing + phase;
+            int index = (int) Math.floor(cycle);
+            double progress = cycle - index;
+            int variation = seed ^ (index * 0x9E3779B9);
+            variation = (variation ^ (variation >>> 16)) * 0x7FEB352D;
+            variation = (variation ^ (variation >>> 15)) * 0x846CA68B;
+            variation ^= variation >>> 16;
+
+            double start = 0.05 + 0.22 * variationAt(variation);
+            double end = 0.57 + 0.38 * variationAt(variation >>> 8);
+            if (progress <= start || progress >= end) {
+                return 0;
+            }
+            double peak = start + (end - start) * (0.30 + 0.40 * variationAt(variation >>> 24));
+            double envelope = smoothstep(Math.min((progress - start) / (peak - start), (end - progress) / (end - peak)));
+            double drift = variationAt(variation >>> 16) - 0.5;
+            double center = offset + drift * (0.10 + 0.22 * progress);
+            double gapHalfWidth = halfWidth * (0.10 + 0.90 * envelope);
+            double overlap = gapHalfWidth + pixelHalfWidth - Math.abs(across - center);
+            double coverage = Math.clamp(overlap, 0, 2 * Math.min(gapHalfWidth, pixelHalfWidth)) / (2 * pixelHalfWidth);
+            return coverage * envelope;
+        }
+
+        private static double variationAt(int bits) {
+            return (bits & 0xFF) / 255.0;
+        }
+    }
+
     private final MutableDrawing drawing;
     private final int width;
     private final int height;
     private final int paperLength;
     private final int ink;
     private final Tip tip;
+    private final double paperScale;
     private final double radius;
     private final double stampSpacing;
     private final double tailLength;
     private final double turnRecoveryPerPixel;
-    private final int grainSize;
+    private final BristleGap[] bristleGaps;
 
     private boolean onPaper;
     private boolean hasDirection;
@@ -52,6 +87,7 @@ public final class BrushStroke {
     private double speed;
     private double turnSpread;
     private double distanceToStamp;
+    private double distanceOnStroke;
 
     public BrushStroke(MutableDrawing drawing, BrushProfile profile, int ink) {
         this.drawing = drawing;
@@ -61,12 +97,12 @@ public final class BrushStroke {
         this.ink = ink;
         tip = ink == 0 ? Tip.ERASER : Tip.forProfile(profile);
 
-        double paperScale = Math.max(1, paperLength / (double) SBRConstants.XUAN_PAPER_BASE_LENGTH);
+        paperScale = Math.max(1, paperLength / (double) SBRConstants.XUAN_PAPER_BASE_LENGTH);
         radius = tip.radius * paperScale;
         stampSpacing = BASE_STAMP_SPACING * paperScale;
         tailLength = tip.tailLength * paperScale;
         turnRecoveryPerPixel = tip.turnSpread / (2 * radius);
-        grainSize = (int) Math.round(paperScale);
+        bristleGaps = tip.dry ? new BristleGap[BRISTLE_GAP_COUNT] : null;
     }
 
     public void sample(double x, double y, long time) {
@@ -91,7 +127,11 @@ public final class BrushStroke {
             lastY = y;
             lastTime = time;
             distanceToStamp = stampSpacing;
-            stamp(x, y, 1, 0);
+            distanceOnStroke = 0;
+            if (bristleGaps != null) {
+                startBristles(x, y);
+            }
+            stamp(x, y, 1, 0, 0);
         }
     }
 
@@ -128,10 +168,12 @@ public final class BrushStroke {
         turnSpread = Math.max(turnSpread, tip.turnSpread * turn * speed);
         double distance = distanceToStamp;
         for (; distance <= length; distance += stampSpacing) {
-            stamp(lastX + distance * directionX, lastY + distance * directionY, 1 + spreadAfter(distance), 0);
+            stamp(lastX + distance * directionX, lastY + distance * directionY,
+                    1 + spreadAfter(distance), 0, distanceOnStroke + distance);
         }
         turnSpread = spreadAfter(length);
         distanceToStamp = distance - length;
+        distanceOnStroke += length;
         lastX = x;
         lastY = y;
         lastTime = time;
@@ -146,11 +188,11 @@ public final class BrushStroke {
             return;
         }
 
-        stamp(lastX, lastY, 1 + turnSpread, 0);
+        stamp(lastX, lastY, 1 + turnSpread, 0, distanceOnStroke);
         for (double distance = stampSpacing; distance <= tailLength; distance += stampSpacing) {
             double taper = distance / tailLength;
             double size = (1 - 0.75 * taper) * (1 + spreadAfter(distance));
-            stamp(lastX + distance * directionX, lastY + distance * directionY, size, taper);
+            stamp(lastX + distance * directionX, lastY + distance * directionY, size, taper, distanceOnStroke + distance);
         }
     }
 
@@ -158,11 +200,12 @@ public final class BrushStroke {
         onPaper = false;
     }
 
-    private void stamp(double x, double y, double size, double taper) {
+    private void stamp(double x, double y, double size, double taper, double dabDistance) {
         double crossRadius = radius * size * (1 - tip.speedNarrowing * speed);
         double alongRadius = crossRadius * (1 + tip.stretch * speed);
         double darkness = (1 - tip.speedInkLoss * speed) * (1 - 0.7 * taper);
         double dryness = tip.dry ? Math.clamp((speed - DRY_START_SPEED) / (DRY_FULL_SPEED - DRY_START_SPEED), 0, 1) : 0;
+        double pixelHalfWidth = 0.5 / crossRadius;
         int centerX = (int) Math.floor(x);
         int centerY = (int) Math.floor(y);
         int minX = Math.max(0, (int) Math.floor(x - alongRadius));
@@ -174,14 +217,16 @@ public final class BrushStroke {
             for (int row = minY; row <= maxY; row++) {
                 double offsetX = column + 0.5 - x;
                 double offsetY = row + 0.5 - y;
-                double along = (offsetX * directionX + offsetY * directionY) / alongRadius;
+                double along = offsetX * directionX + offsetY * directionY;
                 double across = (offsetY * directionX - offsetX * directionY) / crossRadius;
-                double distance = Math.hypot(along, across);
+                double distance = Math.hypot(along / alongRadius, across);
                 double weight = coverageAt(distance);
                 if (column == centerX && row == centerY) {
                     weight = 1;
-                } else if (dryness > 0 && Math.abs(across) > 0.25 && isDryGrain(column, row)) {
-                    weight *= 1 - dryness;
+                } else if (weight > 0 && dryness > 0) {
+                    // Project onto the stroke, so overlapping dabs on a straight run share the same bristle marks.
+                    double position = (dabDistance + along) / paperScale;
+                    weight *= 1 - MAX_DRY_INK_LOSS * dryness * bristleLoss(position, across, pixelHalfWidth);
                 }
                 if (weight > 0) {
                     applyInk(column, row, weight * darkness);
@@ -197,10 +242,26 @@ public final class BrushStroke {
         return distance < 1 ? (1 - distance) / (1 - tip.hardCore) : 0;
     }
 
-    private boolean isDryGrain(int column, int row) {
-        // Anchor the grain to the paper so successive stamps leave gaps in the same places.
-        int grain = Integer.rotateLeft((column / grainSize) * 0x9E3779B9, 13) ^ ((row / grainSize) * 0x85EBCA6B);
-        return (grain & 3) == 0;
+    private void startBristles(double x, double y) {
+        var random = new SplittableRandom(Double.doubleToLongBits(x) ^ Long.rotateLeft(Double.doubleToLongBits(y), 27));
+        for (int i = 0; i < bristleGaps.length; i++) {
+            double offset = (i - (BRISTLE_GAP_COUNT - 1) / 2.0) * 0.43 + random.nextDouble(-0.11, 0.11);
+            bristleGaps[i] = new BristleGap(offset, random.nextDouble(0.09, 0.17),
+                    random.nextDouble(6, 12), random.nextDouble(), random.nextInt());
+        }
+    }
+
+    private double bristleLoss(double distance, double across, double pixelHalfWidth) {
+        double loss = 0;
+        for (BristleGap bristleGap : bristleGaps) {
+            loss = Math.max(loss, bristleGap.coverage(distance, across, pixelHalfWidth));
+        }
+        return loss * smoothstep((distance - 0.75) / 3);
+    }
+
+    private static double smoothstep(double value) {
+        double t = Math.clamp(value, 0, 1);
+        return t * t * (3 - 2 * t);
     }
 
     private void applyInk(int column, int row, double weight) {
