@@ -13,10 +13,10 @@ public final class BrushStroke {
     private record Tip(double radius, double hardCore, double speedNarrowing, double stretch,
                        double speedInkLoss, double turnNarrowing, double tailLength, boolean dry) {
         private static final Tip ERASER = new Tip(0.75, 1, 0, 0, 0, 0, 0, false);
-        private static final Tip SHORT_LANGHAO = new Tip(0.95, 0.82, 0.19, 0, 0, 0, 0.45, false);
-        private static final Tip SMALL_YANGHAO = new Tip(1.55, 0.42, 0.22, 0.08, 0.28, 0, 0.7, false);
-        private static final Tip LARGE_YANGHAO = new Tip(2.15, 0.38, 0.45, 0.43, 0.19, 0.25, 2.6, false);
-        private static final Tip BANGSHU = new Tip(3.25, 0.55, 0.11, 0.12, 0.14, 0, 1.0, true);
+        private static final Tip SHORT_LANGHAO = new Tip(0.58, 0.82, 0.19, 0, 0, 0, 0, false);
+        private static final Tip SMALL_YANGHAO = new Tip(1.15, 0.42, 0.22, 0.08, 0.28, 0, 0.5, false);
+        private static final Tip LARGE_YANGHAO = new Tip(1.45, 0.38, 0.45, 0.43, 0.19, 0.25, 1.5, false);
+        private static final Tip BANGSHU = new Tip(1.85, 0.55, 0.11, 0.12, 0.14, 0, 0.6, true);
 
         private static Tip forProfile(BrushProfile profile) {
             return switch (profile) {
