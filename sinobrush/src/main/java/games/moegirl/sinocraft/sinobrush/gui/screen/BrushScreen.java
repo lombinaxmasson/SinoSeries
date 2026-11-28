@@ -154,8 +154,8 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         super.renderTooltip(guiGraphics, mouseX, mouseY);
         if (menu.isWritingDesk() && hoveredSlot != null && isPaperSlot(hoveredSlot)
                 && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
-            guiGraphics.renderTooltip(font, Component.translatable(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT),
-                    mouseX, mouseY);
+            guiGraphics.renderTooltip(font, Component.translatable(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT,
+                    SBRConstants.DRAWING_MAX_LENGTH), mouseX, mouseY);
         }
     }
 

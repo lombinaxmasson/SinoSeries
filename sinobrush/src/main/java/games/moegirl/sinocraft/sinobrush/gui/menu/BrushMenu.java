@@ -29,7 +29,7 @@ public class BrushMenu extends AbstractWidgetMenu {
     public static final int PAPER_SLOT = 1;
     public static final int DRAW_SLOT = 2;
 
-    public static final int DESK_PAPER_GRID_SIZE = 2;
+    public static final int DESK_PAPER_GRID_SIZE = SBRConstants.DESK_PAPER_GRID_SIZE;
 
     public final SimpleContainer container;
 

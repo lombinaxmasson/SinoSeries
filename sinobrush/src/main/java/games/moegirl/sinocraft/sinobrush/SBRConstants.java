@@ -14,8 +14,10 @@ public class SBRConstants {
 
     public static final int XUAN_PAPER_MAX_EXPEND = 2;
     public static final int XUAN_PAPER_BASE_LENGTH = 32;
+    public static final int XUAN_PAPER_MAX_LENGTH = XUAN_PAPER_BASE_LENGTH << XUAN_PAPER_MAX_EXPEND;
+    public static final int DESK_PAPER_GRID_SIZE = 2;
     public static final int DRAWING_MIN_LENGTH = 16;  // Fallback for legacy drawings and drafts without a stored size.
-    public static final int DRAWING_MAX_LENGTH = XUAN_PAPER_BASE_LENGTH << XUAN_PAPER_MAX_EXPEND;
+    public static final int DRAWING_MAX_LENGTH = XUAN_PAPER_MAX_LENGTH * DESK_PAPER_GRID_SIZE;
     public static final int MAX_DRAWING_TITLE_LENGTH = 32;
 
     public static final int MAX_FAN_LINES = 21;

@@ -134,9 +134,14 @@ public class DrawingRenderer {
             for (int i = 0; i < drawing.width(); i++) {
                 float minX = left + i * pixelSize;
                 float maxX = left + (i + 1) * pixelSize;
-                for (int j = 0; j < drawing.height(); j++) {
-                    int ink = Math.clamp(drawing.getPixel(i, j), SBRConstants.DRAWING_COLOR_MIN, SBRConstants.DRAWING_COLOR_MAX);
-                    fillRect(poseStack, buffer, minX, top + j * pixelSize, maxX, top + (j + 1) * pixelSize,
+                for (int row = 0; row < drawing.height();) {
+                    int firstRow = row++;
+                    byte pixel = drawing.getPixel(i, firstRow);
+                    while (row < drawing.height() && drawing.getPixel(i, row) == pixel) {
+                        row++;
+                    }
+                    int ink = Math.clamp(pixel, SBRConstants.DRAWING_COLOR_MIN, SBRConstants.DRAWING_COLOR_MAX);
+                    fillRect(poseStack, buffer, minX, top + firstRow * pixelSize, maxX, top + row * pixelSize,
                             z, colors[ink], combinedLight);
                 }
             }

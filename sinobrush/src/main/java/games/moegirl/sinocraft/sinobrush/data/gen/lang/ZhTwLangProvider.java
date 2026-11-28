@@ -62,8 +62,8 @@ public class ZhTwLangProvider extends AbstractLanguageProvider {
         delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_NO_BRUSH_ON_HAND, "落款失敗：不用筆畫畫，你是怎麼做到的？");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_FIT_VIEW, "全幅");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_VIEW_CONTROLS, "Ctrl + 滑鼠滾輪縮放，按住滾輪拖曳平移，按一下恢復整幅。");
-        delegate.add(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT, "可鋪單張、兩張橫拼或豎拼，也可鋪滿四格。宣紙須同規格、同色，拼成後每邊最多 128 像素。");
-        delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER, "落款失敗。請將同規格、同色的宣紙鋪成矩形（每邊最多 128 像素），並讓畫稿完整落在紙面內。");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT, "可鋪單張、兩張橫拼或豎拼，也可鋪滿四格。宣紙須同規格、同色，拼成後每邊最多 %s 像素。");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER, "落款失敗。請將同規格、同色的宣紙鋪成矩形，並讓畫稿完整落在紙面內。");
 
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_NAME, "丹青描繪浮生，雲墨書盡芳華");
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_DESC, "歡迎遊玩《華夏雲墨》");
