@@ -19,7 +19,7 @@ public class SBRConstants {
     public static final int MAX_DRAWING_TITLE_LENGTH = 32;
 
     public static final int MAX_FAN_LINES = 21;
-    public static final int MAX_FAN_LINE_LENGTH = 64;
+    public static final int MAX_FAN_LINE_LENGTH = 14;
 
     public static boolean isValidDrawingSize(int width, int height) {
         return isValidDrawingLength(width) && isValidDrawingLength(height);

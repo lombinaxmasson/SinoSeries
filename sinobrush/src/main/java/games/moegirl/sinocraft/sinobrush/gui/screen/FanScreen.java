@@ -1,7 +1,7 @@
 package games.moegirl.sinocraft.sinobrush.gui.screen;
 
-import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinobrush.client.FanRenderer;
+import games.moegirl.sinocraft.sinobrush.item.FanItem;
 import games.moegirl.sinocraft.sinobrush.network.Common2FanLines;
 import games.moegirl.sinocraft.sinocore.gui.widgets.entry.TextureEntry;
 import games.moegirl.sinocraft.sinocore.network.NetworkManager;
@@ -25,13 +25,17 @@ public class FanScreen extends Screen {
     private int currentLine = -1;
     private long focusedTime = 0;
     private boolean isChanged = false;
+    private char pendingHighSurrogate;
 
     public FanScreen(List<Component> lines) {
         super(Component.literal("fan"));
         TextureEntry background = (TextureEntry) TEXTURE.get().getWidget("background");
         imageWidth = background.getWidth();
         imageHeight = background.getHeight();
-        this.lines = new ArrayList<>(lines);
+        this.lines = new ArrayList<>(lines.size());
+        for (Component line : lines) {
+            this.lines.add(Component.literal(FanItem.getLineText(line)));
+        }
     }
 
     @Override
@@ -61,6 +65,7 @@ public class FanScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        pendingHighSurrogate = 0;
         if (mouseX >= leftPos && mouseX < leftPos + imageWidth && mouseY >= topPos && mouseY < topPos + imageHeight) {
             if (currentLine == -1) {
                 focusedTime = Util.getMillis();
@@ -74,6 +79,7 @@ public class FanScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        pendingHighSurrogate = 0;
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             if (currentLine != -1) {
                 currentLine = -1;
@@ -105,22 +111,38 @@ public class FanScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        if (currentLine >= 0) {
-            if (codePoint == '\n') {
-                if (currentLine != MAX_DISPLAY_LINES - 1) {
-                    nextLine();
-                }
-            } else {
-                String content = getComponentAt(currentLine).getString();
-                if (content.length() < SBRConstants.MAX_FAN_LINE_LENGTH) {
-                    lines.set(currentLine, Component.literal(content + codePoint));
-                    isChanged = true;
-                }
-            }
+    public boolean charTyped(char codeUnit, int modifiers) {
+        if (currentLine < 0) {
+            return super.charTyped(codeUnit, modifiers);
+        }
+
+        // Minecraft dispatches supplementary characters as two consecutive UTF-16 units.
+        if (Character.isHighSurrogate(codeUnit)) {
+            pendingHighSurrogate = codeUnit;
             return true;
         }
-        return super.charTyped(codePoint, modifiers);
+        int codePoint = codeUnit;
+        if (Character.isLowSurrogate(codeUnit)) {
+            if (pendingHighSurrogate == 0) {
+                return true;
+            }
+            codePoint = Character.toCodePoint(pendingHighSurrogate, codeUnit);
+        }
+        pendingHighSurrogate = 0;
+
+        if (codePoint == '\n') {
+            if (currentLine != MAX_DISPLAY_LINES - 1) {
+                nextLine();
+            }
+        } else {
+            String content = getComponentAt(currentLine).getString();
+            String updated = FanItem.limitLineText(content + Character.toString(codePoint));
+            if (!updated.equals(content)) {
+                lines.set(currentLine, Component.literal(updated));
+                isChanged = true;
+            }
+        }
+        return true;
     }
 
     private Component getComponentAt(int i) {

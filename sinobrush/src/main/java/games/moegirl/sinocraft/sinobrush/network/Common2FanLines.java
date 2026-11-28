@@ -25,6 +25,8 @@ import java.util.List;
 
 public record Common2FanLines(List<String> lines) implements CustomPacketPayload {
 
+    private static final int MAX_ENCODED_LINE_LENGTH = 64; // UTF-16 units accepted by the existing protocol.
+
     public Common2FanLines {
         lines = List.copyOf(lines);
     }
@@ -39,7 +41,7 @@ public record Common2FanLines(List<String> lines) implements CustomPacketPayload
             }
             List<String> text = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
-                text.add(buffer.readUtf(SBRConstants.MAX_FAN_LINE_LENGTH));
+                text.add(buffer.readUtf(MAX_ENCODED_LINE_LENGTH));
             }
             return new Common2FanLines(text);
         }
@@ -49,7 +51,7 @@ public record Common2FanLines(List<String> lines) implements CustomPacketPayload
             int count = Math.min(payload.lines.size(), SBRConstants.MAX_FAN_LINES);
             buffer.writeVarInt(count);
             for (int i = 0; i < count; i++) {
-                buffer.writeUtf(payload.lines.get(i), SBRConstants.MAX_FAN_LINE_LENGTH);
+                buffer.writeUtf(payload.lines.get(i), MAX_ENCODED_LINE_LENGTH);
             }
         }
     };

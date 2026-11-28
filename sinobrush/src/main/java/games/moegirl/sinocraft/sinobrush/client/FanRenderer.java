@@ -99,14 +99,14 @@ public class FanRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     private void drawCharactersInHand(Component text, Font font, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        String line = FanItem.getLineText(text);
         int y = 0;
-        for (char c : FanItem.getLineText(text).toCharArray()) {
-            String s = String.valueOf(c);
-            int w = font.width(s);
-            int h = font.wordWrapHeight(s, w);
-            font.drawInBatch(s, 0, y, 0xFF414141, false, poseStack.last().pose(), buffer,
+        for (int offset = 0; offset < line.length();) {
+            int codePoint = line.codePointAt(offset);
+            font.drawInBatch(Character.toString(codePoint), 0, y, 0xFF414141, false, poseStack.last().pose(), buffer,
                     Font.DisplayMode.NORMAL, 0, packedLight, font.isBidirectional());
-            y += h;
+            offset += Character.charCount(codePoint);
+            y += font.lineHeight;
         }
     }
 
@@ -127,14 +127,11 @@ public class FanRenderer extends BlockEntityWithoutLevelRenderer {
             pose.translate(x + LINE_X_IN_GUI[i], y + LINE_Y_IN_GUI[i], 0);
             pose.scale(0.6f, 0.6f, 1);
             pose.mulPose(new Matrix4f().rotate((float) Math.toRadians(LINE_R_IN_GUI[i]), 0, 0, 1));
-            int ny = 0;
-            // 文本内容
-            if (i < lines.size()) {
-                ny = drawCharactersInGui(guiGraphics, font, lines.get(i).getString());
-            }
-            // 编辑标记
-            if (currentLine == i && (Util.getMillis() - focusedTime) / 300L % 2L == 0L) {
-                guiGraphics.drawString(font, "_", 0, ny, 0x414141);
+            String line = i < lines.size() ? FanItem.getLineText(lines.get(i)) : "";
+            int nextY = drawCharactersInGui(guiGraphics, font, line);
+            if (currentLine == i && nextY < SBRConstants.MAX_FAN_LINE_LENGTH * font.lineHeight
+                    && (Util.getMillis() - focusedTime) / 300L % 2L == 0L) {
+                guiGraphics.drawString(font, "_", 0, nextY, 0x414141);
             }
             pose.popPose();
         }
@@ -142,12 +139,11 @@ public class FanRenderer extends BlockEntityWithoutLevelRenderer {
 
     private static int drawCharactersInGui(GuiGraphics guiGraphics, Font font, String line) {
         int y = 0;
-        for (char c : line.toCharArray()) {
-            String s = String.valueOf(c);
-            int w = font.width(s);
-            int h = font.wordWrapHeight(s, w);
-            guiGraphics.drawString(font, s, 0, y, 0x414141, false);
-            y += h;
+        for (int offset = 0; offset < line.length();) {
+            int codePoint = line.codePointAt(offset);
+            guiGraphics.drawString(font, Character.toString(codePoint), 0, y, 0x414141, false);
+            offset += Character.charCount(codePoint);
+            y += font.lineHeight;
         }
         return y;
     }

@@ -99,19 +99,19 @@ public class FanItem extends Item {
         if (!(line.getContents() instanceof PlainTextContents literal)) {
             return "";
         }
-        String text = literal.text();
-        int end = SBRConstants.MAX_FAN_LINE_LENGTH;
-        if (text.length() <= end) {
-            return text;
-        }
-        if (Character.isSurrogatePair(text.charAt(end - 1), text.charAt(end))) {
-            end--;
+        return limitLineText(literal.text());
+    }
+
+    public static String limitLineText(String text) {
+        int end = 0;
+        for (int count = 0; count < SBRConstants.MAX_FAN_LINE_LENGTH && end < text.length(); count++) {
+            end += Character.charCount(text.codePointAt(end));
         }
         return text.substring(0, end);
     }
 
     public static void setLines(ItemStack stack, List<Component> lines) {
-        FanData.set(stack, new FanData(lines));
+        FanData.set(stack, new FanData(lines.stream().map(FanItem::getLineText).<Component>map(Component::literal).toList()));
     }
 
     public static boolean hasLines(ItemStack stack) {
