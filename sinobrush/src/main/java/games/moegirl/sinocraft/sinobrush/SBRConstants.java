@@ -12,9 +12,10 @@ public class SBRConstants {
     public static final byte DRAWING_COLOR_MIN = 0;
     public static final byte DRAWING_COLOR_MAX = (byte)(Math.pow(SBRConstants.DRAWING_COLOR_LENGTH, 2) - 1);
 
-    public static final int XUAN_PAPER_MAX_EXPEND = 2;  // 16 << 2 = 64 is large enough, we needn't more.
-    public static final int DRAWING_MIN_LENGTH = 16;
-    public static final int DRAWING_MAX_LENGTH = DRAWING_MIN_LENGTH << XUAN_PAPER_MAX_EXPEND;
+    public static final int XUAN_PAPER_MAX_EXPEND = 2;
+    public static final int XUAN_PAPER_BASE_LENGTH = 32;
+    public static final int DRAWING_MIN_LENGTH = 16;  // Fallback for legacy drawings and drafts without a stored size.
+    public static final int DRAWING_MAX_LENGTH = XUAN_PAPER_BASE_LENGTH << XUAN_PAPER_MAX_EXPEND;
     public static final int MAX_DRAWING_TITLE_LENGTH = 32;
 
     public static final int MAX_FAN_LINES = 21;

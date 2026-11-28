@@ -1,5 +1,6 @@
 package games.moegirl.sinocraft.sinobrush.gui.widget;
 
+import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinobrush.client.BrushStroke;
 import games.moegirl.sinocraft.sinobrush.client.DrawingRenderer;
 import games.moegirl.sinocraft.sinobrush.drawing.MutableDrawing;
@@ -24,7 +25,8 @@ public class CanvasWidget extends AbstractWidget {
     public CanvasWidget(BrushScreen screen, int x, int y, int width, int height) {
         super(x, y, width, height, Component.empty());
         this.screen = screen;
-        this.drawing = new MutableDrawing();
+        int size = SBRConstants.XUAN_PAPER_BASE_LENGTH;
+        this.drawing = new MutableDrawing(size, size);
     }
 
     public MutableDrawing getDrawing() {
