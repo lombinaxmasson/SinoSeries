@@ -40,6 +40,17 @@ public class RecipeProvider extends AbstractRecipeProvider {
                 .showNotification(true)
                 .save(output);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, SBRItems.WRITING_DESK.get())
+                .pattern("PPP")
+                .pattern("S S")
+                .pattern("S S")
+                .define('P', ItemTags.PLANKS)
+                .define('S', Items.STICK)
+                .unlockedBy("got_planks", has(ItemTags.PLANKS))
+                .group(GROUP)
+                .showNotification(true)
+                .save(output);
+
         brushRecipe(output, SBRItems.BRUSH.get(), Items.WHITE_WOOL, "got_white_wool", " S", "W ");
         brushRecipe(output, SBRItems.SHORT_LANGHAO_BRUSH.get(), Items.RABBIT_HIDE, "got_rabbit_hide", " S", "W ");
         brushRecipe(output, SBRItems.SMALL_YANGHAO_BRUSH.get(), Items.WHITE_WOOL, "got_white_wool", "S", "W");

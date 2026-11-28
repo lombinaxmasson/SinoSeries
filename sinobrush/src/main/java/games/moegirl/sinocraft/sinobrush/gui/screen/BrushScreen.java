@@ -9,7 +9,6 @@ import games.moegirl.sinocraft.sinobrush.SinoBrush;
 import games.moegirl.sinocraft.sinobrush.drawing.MutableDrawing;
 import games.moegirl.sinocraft.sinobrush.gui.menu.BrushMenu;
 import games.moegirl.sinocraft.sinobrush.gui.widget.CanvasWidget;
-import games.moegirl.sinocraft.sinobrush.item.XuanPaperItem;
 import games.moegirl.sinocraft.sinobrush.network.C2SSaveDrawPacket;
 import games.moegirl.sinocraft.sinobrush.network.S2CDrawResultPacket;
 import games.moegirl.sinocraft.sinobrush.utility.CanvasStashHelper;
@@ -21,7 +20,10 @@ import games.moegirl.sinocraft.sinocore.gui.widgets.entry.RectEntry;
 import games.moegirl.sinocraft.sinocore.network.NetworkManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -29,6 +31,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.ContainerListener;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.File;
@@ -86,6 +89,7 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         var rect = (RectEntry) widgets.getWidget("canvas");
         canvas = new CanvasWidget(this, rect.getX() + leftPos, rect.getY() + topPos, rect.getWidth(), rect.getHeight());
 
+        addFitViewButton();
         addRenderableWidget(canvas);
         selectColor(selectedColor);
 
@@ -97,9 +101,10 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
 
         if (previousCanvas != null) {
             canvas.setDrawing(previousCanvas.getDrawing());
+            canvas.restoreView(previousCanvas);
             title.setValue(previousTitle.getValue());
         } else {
-            var drawing = CanvasStashHelper.unstashCanvas(Minecraft.getInstance());
+            var drawing = CanvasStashHelper.unstashCanvas(Minecraft.getInstance(), menu.isWritingDesk());
             if (drawing != null) {
                 canvas.getDrawing().setWidth(drawing.getWidth());
                 canvas.getDrawing().setHeight(drawing.getHeight());
@@ -109,6 +114,52 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
 
         btnBrush.active = !isSaving;
         updateCanvasMaterials();
+    }
+
+    private void addFitViewButton() {
+        var button = Button.builder(Component.translatable(SBRConstants.Translation.GUI_BRUSH_FIT_VIEW),
+                        ignored -> canvas.resetView())
+                .tooltip(Tooltip.create(Component.translatable(SBRConstants.Translation.GUI_BRUSH_VIEW_CONTROLS)));
+        if (widgets.containsWidget("fit_view") && widgets.getWidget("fit_view") instanceof RectEntry bounds) {
+            button.bounds(leftPos + bounds.getX(), topPos + bounds.getY(), bounds.getWidth(), bounds.getHeight());
+        } else {
+            button.bounds(leftPos + imageWidth - 34, topPos + 8, 32, 20);
+        }
+        addRenderableWidget(button.build());
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+        super.renderBg(guiGraphics, partialTick, mouseX, mouseY);
+        if (menu.isWritingDesk()) {
+            for (var slot : menu.slots) {
+                if (!isPaperSlot(slot)) {
+                    continue;
+                }
+
+                int x = leftPos + slot.x;
+                int y = topPos + slot.y;
+                guiGraphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF37332E);
+                guiGraphics.fill(x, y, x + 16, y + 16, 0xFF8B8B8B);
+                guiGraphics.fill(x + 16, y, x + 17, y + 17, 0xFFDCDCDC);
+                guiGraphics.fill(x, y + 16, x + 16, y + 17, 0xFFDCDCDC);
+            }
+        }
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        super.renderTooltip(guiGraphics, mouseX, mouseY);
+        if (menu.isWritingDesk() && hoveredSlot != null && isPaperSlot(hoveredSlot)
+                && !hoveredSlot.hasItem() && menu.getCarried().isEmpty()) {
+            guiGraphics.renderTooltip(font, Component.translatable(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT),
+                    mouseX, mouseY);
+        }
+    }
+
+    private boolean isPaperSlot(Slot slot) {
+        int index = slot.getContainerSlot();
+        return slot.container == menu.container && index >= BrushMenu.PAPER_SLOT && index < menu.getDrawSlot();
     }
 
     @Override
@@ -126,7 +177,7 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         drawing.setWidth(canvas.getDrawing().getWidth());
         drawing.setHeight(canvas.getDrawing().getHeight());
         drawing.setPixels(canvas.getDrawing().getPixels());
-        CanvasStashHelper.stashCanvas(Minecraft.getInstance(), drawing);
+        CanvasStashHelper.stashCanvas(Minecraft.getInstance(), drawing, menu.isWritingDesk());
         super.onClose();
     }
 
@@ -148,10 +199,10 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
             }
         }
 
-        var paper = menu.container.getItem(BrushMenu.PAPER_SLOT);
-        if (!paper.isEmpty()) {
-            int size = XuanPaperItem.getDrawingSize(paper);
-            int color = ColorHelper.getColor(paper);
+        var paper = menu.getPaperLayout();
+        if (paper != null) {
+            int size = paper.size();
+            int color = paper.color();
             if (drawing.getWidth() != size || drawing.getHeight() != size || drawing.getPaperColor() != color) {
                 canvas.cancelStroke();
                 drawing.resize(size, size);
@@ -303,6 +354,10 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
                     sendMessage(Component.translatable(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_NO_BRUSH_ON_HAND), false);
                     break;
                 }
+                case S2CDrawResultPacket.Status.FAILED_INVALID_DESK_PAPER: {
+                    sendMessage(Component.translatable(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER), false);
+                    break;
+                }
             }
             afterSaved();
         }
@@ -363,19 +418,15 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (scrollY != 0 && Screen.hasControlDown() && canvas.containsPoint(mouseX, mouseY)) {
+            canvas.zoomAt(mouseX, mouseY, scrollY);
+            return true;
+        }
+
         if (canvas.isMouseOver(mouseX, mouseY)) {
             if (scrollY != 0) {
-                var color = getSelectedColor();
-                if (scrollY > 0) {
-                    color += 1;
-                } else if (scrollY < 0) {
-                    color -= 1;
-                }
-
-                color += 16;
-                color %= 16;
-
-                selectColor(color);
+                int change = scrollY > 0 ? 1 : -1;
+                selectColor(Math.floorMod(getSelectedColor() + change, colorButtons.length));
                 return true;
             }
         }

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "block": "sinobrush:writing_desk",
+                "condition": "minecraft:block_state_property",
+                "properties": {
+                  "part": "right"
+                }
+              }
+            }
+          ],
+          "name": "sinobrush:writing_desk"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "sinobrush:blocks/writing_desk"
+}

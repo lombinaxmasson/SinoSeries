@@ -1,6 +1,7 @@
 package games.moegirl.sinocraft.sinobrush.data.gen.lang;
 
 import games.moegirl.sinocraft.sinobrush.SBRConstants;
+import games.moegirl.sinocraft.sinobrush.block.SBRBlocks;
 import games.moegirl.sinocraft.sinobrush.data.gen.tag.SBRItemTags;
 import games.moegirl.sinocraft.sinobrush.item.SBRItems;
 import games.moegirl.sinocraft.sinobrush.stat.SBRStats;
@@ -15,6 +16,7 @@ public class EnUsLangProvider extends AbstractLanguageProvider {
 
     @Override
     public void generateData(LanguageProviderDelegateBase delegate) {
+        delegate.addBlock(SBRBlocks.WRITING_DESK, "Writing Desk");
         delegate.addItem(SBRItems.FAN, "Folding Fan (Unfolded)");
         delegate.addItem(SBRItems.FOLDED_FAN, "Folding Fan (Folded)");
         delegate.addItem(SBRItems.XUAN_PAPER, "Xuan Paper");
@@ -58,6 +60,10 @@ public class EnUsLangProvider extends AbstractLanguageProvider {
         delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_NO_PAPER, "Sign failed: No paper provided");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_OUTPUT_OCCUPIED, "Sign failed: Take the previous calligraphy first");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_NO_BRUSH_ON_HAND, "Sign failed: Why you want write without a writing brush?");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_FIT_VIEW, "Fit");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_VIEW_CONTROLS, "Ctrl + scroll to zoom. Drag with the middle mouse button to pan. Click to fit the whole drawing.");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT, "Lay out four Xuan papers of the same size and color. Each sheet can be up to 64 × 64.");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER, "Signing failed. Use four matching sheets up to 64 × 64 and a canvas that fits them.");
 
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_NAME, "SinoBrush");
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_DESC, "Painting Lives by Brush, Writing Elegance in Ink.");

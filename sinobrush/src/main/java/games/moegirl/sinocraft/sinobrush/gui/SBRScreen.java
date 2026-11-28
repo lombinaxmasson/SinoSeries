@@ -11,6 +11,7 @@ public class SBRScreen {
 
     public static void register() {
         SCREENS.register(SBRMenu.BRUSH_PAPER, BrushScreen::new);
+        SCREENS.register(SBRMenu.WRITING_DESK, BrushScreen::new);
         SCREENS.register();
     }
 }

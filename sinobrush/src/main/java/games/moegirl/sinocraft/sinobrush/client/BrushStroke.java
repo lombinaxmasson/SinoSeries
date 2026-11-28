@@ -131,6 +131,10 @@ public final class BrushStroke {
         }
     }
 
+    public void breakSegment() {
+        onPaper = false;
+    }
+
     private void stamp(double x, double y, double size, double taper) {
         double radius = tip.radius * size * (1 - tip.speedNarrowing * speed);
         double length = radius * (1 + tip.stretch * speed);

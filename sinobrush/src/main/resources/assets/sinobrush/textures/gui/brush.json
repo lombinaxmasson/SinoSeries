@@ -26,6 +26,11 @@
       "type": "slot",
       "position": [255, 62]
     },
+    "slots_desk_paper": {
+      "type": "slots",
+      "position": [237, 62],
+      "count": [2, 2]
+    },
     "slot_drawing": {
       "type": "slot",
       "position": [255, 188]
@@ -183,6 +188,11 @@
       "type": "rect",
       "position": [76, 42],
       "size": [160, 160]
+    },
+    "fit_view": {
+      "type": "rect",
+      "position": [245, 8],
+      "size": [32, 20]
     },
 
     "file_name": {

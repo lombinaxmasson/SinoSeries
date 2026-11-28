@@ -8,7 +8,6 @@ import games.moegirl.sinocraft.sinobrush.drawing.MutableDrawing;
 import games.moegirl.sinocraft.sinobrush.gui.menu.BrushMenu;
 import games.moegirl.sinocraft.sinobrush.item.BrushItem;
 import games.moegirl.sinocraft.sinobrush.item.SBRItems;
-import games.moegirl.sinocraft.sinobrush.item.XuanPaperItem;
 import games.moegirl.sinocraft.sinobrush.item.component.Drawing;
 import games.moegirl.sinocraft.sinobrush.stat.SBRStats;
 import games.moegirl.sinocraft.sinobrush.utility.ColorHelper;
@@ -74,28 +73,28 @@ public record C2SSaveDrawPacket(String title, int width, int height, byte[] pixe
         ServerPlayer player = handler.getPlayer();
         if (player.containerMenu instanceof BrushMenu brushMenu) {
             Container container = brushMenu.container;
-            ItemStack paperStack = container.getItem(BrushMenu.PAPER_SLOT);
             ItemStack inkSlot = container.getItem(BrushMenu.INK_SLOT);
-            if (paperStack.isEmpty()) {
+            BrushMenu.PaperLayout paper = brushMenu.getPaperLayout();
+            if (!brushMenu.hasAllPaper()) {
                 NetworkManager.send(S2CDrawResultPacket.noPaper(), player);
-            } else if (inkSlot.isEmpty()) {
+            } else if (paper == null || (brushMenu.isWritingDesk() && (width != paper.size() || height != paper.size()))) {
+                NetworkManager.send(S2CDrawResultPacket.invalidDeskPaper(), player);
+            } else if (!inkSlot.is(SBRItems.INK_BOTTLE.get())) {
                 NetworkManager.send(S2CDrawResultPacket.noInk(), player);
-            } else if (!container.getItem(BrushMenu.DRAW_SLOT).isEmpty()) {
+            } else if (!container.getItem(brushMenu.getDrawSlot()).isEmpty()) {
                 NetworkManager.send(S2CDrawResultPacket.hasDraw(), player);
             } else if (!brushMenu.stillValid(player)) {
                 NetworkManager.send(S2CDrawResultPacket.noBrush(), player);
             } else {
                 var drawing = new MutableDrawing(DrawingVersion.latest().getVersion(), Component.literal(title),
                         player.getDisplayName(), Instant.now().getEpochSecond(), pixels, width, height,
-                        ColorHelper.getColor(paperStack), ColorHelper.getColor(inkSlot));
+                        paper.color(), ColorHelper.getColor(inkSlot));
 
-                var size = XuanPaperItem.getDrawingSize(paperStack);
-                drawing.resize(size, size);
+                drawing.resize(paper.size(), paper.size());
                 ItemStack drawStack = new ItemStack(SBRItems.FILLED_XUAN_PAPER.get());
                 Drawing.set(drawStack, drawing.toImmutable());
 
-                paperStack.shrink(1);
-                container.setItem(BrushMenu.PAPER_SLOT, paperStack);
+                brushMenu.consumePaper();
                 inkSlot.shrink(1);
                 container.setItem(BrushMenu.INK_SLOT, inkSlot);
 
@@ -103,7 +102,7 @@ public record C2SSaveDrawPacket(String title, int width, int height, byte[] pixe
                 var brush = player.getInventory().getItem(brushSlot);
                 BrushItem.damage(brush, player, brushSlot == Inventory.SLOT_OFFHAND ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND);
 
-                container.setItem(BrushMenu.DRAW_SLOT, drawStack);
+                container.setItem(brushMenu.getDrawSlot(), drawStack);
                 player.awardStat(SBRStats.DRAW_BY_BRUSH);
                 NetworkManager.send(S2CDrawResultPacket.ok(), player);
             }

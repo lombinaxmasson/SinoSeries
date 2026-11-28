@@ -1,9 +1,11 @@
 package games.moegirl.sinocraft.sinobrush.data.gen.tag;
 
 import games.moegirl.sinocraft.sinobrush.SinoBrush;
+import games.moegirl.sinocraft.sinobrush.block.SBRBlocks;
 import games.moegirl.sinocraft.sinocore.data.gen.tag.AbstractBlockTagsProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -15,5 +17,6 @@ public class BlockTagProvider extends AbstractBlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        tag(BlockTags.MINEABLE_WITH_AXE).add(SBRBlocks.WRITING_DESK.get());
     }
 }

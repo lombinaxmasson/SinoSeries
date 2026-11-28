@@ -37,7 +37,8 @@ public record S2CDrawResultPacket(Status status) implements CustomPacketPayload 
         FAILED_MISSING_PAPER,
         FAILED_MISSING_INK,
         FAILED_DRAW,
-        FAILED_MISSING_BRUSH
+        FAILED_MISSING_BRUSH,
+        FAILED_INVALID_DESK_PAPER
     }
 
     public void handle(ClientPlayNetworkContext context) {
@@ -66,5 +67,9 @@ public record S2CDrawResultPacket(Status status) implements CustomPacketPayload 
 
     public static S2CDrawResultPacket noBrush() {
         return new S2CDrawResultPacket(Status.FAILED_MISSING_BRUSH);
+    }
+
+    public static S2CDrawResultPacket invalidDeskPaper() {
+        return new S2CDrawResultPacket(Status.FAILED_INVALID_DESK_PAPER);
     }
 }

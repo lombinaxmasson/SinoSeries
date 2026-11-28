@@ -26,6 +26,7 @@ public class SBRDataGen {
 
             gen.put(AdvancementProvider::new);
             gen.put(RecipeProvider::new);
+            gen.put(SBRLootTableProvider::new);
 
             gen.put(context -> new ItemModelProvider(context, SBRItems.ITEMS));
         });

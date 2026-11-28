@@ -1,0 +1,83 @@
+{
+    "parent": "minecraft:block/block",
+    "texture_size": [32, 32],
+    "textures": {
+        "0": "sinobrush:block/writing_desk",
+        "particle": "minecraft:block/dark_oak_planks"
+    },
+    "elements": [
+        {
+            "name": "Desktop",
+            "from": [0, 13, 0],
+            "to": [16, 16, 16],
+            "faces": {
+                "north": {"uv": [0, 8, 8, 9.5], "texture": "#0", "cullface": "north"},
+                "east": {"uv": [0, 8, 8, 9.5], "texture": "#0", "cullface": "east"},
+                "south": {"uv": [0, 8, 8, 9.5], "texture": "#0", "cullface": "south"},
+                "west": {"uv": [0, 8, 8, 9.5], "texture": "#0", "cullface": "west"},
+                "up": {"uv": [0, 0, 8, 8], "texture": "#0", "cullface": "up"},
+                "down": {"uv": [8, 0, 16, 8], "texture": "#0"}
+            }
+        },
+        {
+            "name": "Northwest leg",
+            "from": [2, 0, 2],
+            "to": [4, 13, 4],
+            "faces": {
+                "north": {"uv": [0, 9.5, 1, 16], "texture": "#0"},
+                "east": {"uv": [1, 9.5, 2, 16], "texture": "#0"},
+                "south": {"uv": [0, 9.5, 1, 16], "texture": "#0"},
+                "west": {"uv": [1, 9.5, 2, 16], "texture": "#0"},
+                "down": {"uv": [2, 13.5, 3, 14.5], "texture": "#0", "cullface": "down"}
+            }
+        },
+        {
+            "name": "Northeast leg",
+            "from": [12, 0, 2],
+            "to": [14, 13, 4],
+            "faces": {
+                "north": {"uv": [0, 9.5, 1, 16], "texture": "#0"},
+                "east": {"uv": [1, 9.5, 2, 16], "texture": "#0"},
+                "south": {"uv": [0, 9.5, 1, 16], "texture": "#0"},
+                "west": {"uv": [1, 9.5, 2, 16], "texture": "#0"},
+                "down": {"uv": [2, 13.5, 3, 14.5], "texture": "#0", "cullface": "down"}
+            }
+        },
+        {
+            "name": "Southwest leg",
+            "from": [2, 0, 12],
+            "to": [4, 13, 14],
+            "faces": {
+                "north": {"uv": [0, 9.5, 1, 16], "texture": "#0"},
+                "east": {"uv": [1, 9.5, 2, 16], "texture": "#0"},
+                "south": {"uv": [0, 9.5, 1, 16], "texture": "#0"},
+                "west": {"uv": [1, 9.5, 2, 16], "texture": "#0"},
+                "down": {"uv": [2, 13.5, 3, 14.5], "texture": "#0", "cullface": "down"}
+            }
+        },
+        {
+            "name": "Southeast leg",
+            "from": [12, 0, 12],
+            "to": [14, 13, 14],
+            "faces": {
+                "north": {"uv": [0, 9.5, 1, 16], "texture": "#0"},
+                "east": {"uv": [1, 9.5, 2, 16], "texture": "#0"},
+                "south": {"uv": [0, 9.5, 1, 16], "texture": "#0"},
+                "west": {"uv": [1, 9.5, 2, 16], "texture": "#0"},
+                "down": {"uv": [2, 13.5, 3, 14.5], "texture": "#0", "cullface": "down"}
+            }
+        },
+        {
+            "name": "Drawer",
+            "from": [4, 10, 2],
+            "to": [12, 13, 14],
+            "faces": {
+                "north": {"uv": [2, 10, 6, 11.5], "texture": "#0"},
+                "east": {"uv": [8, 8.5, 14, 10], "texture": "#0"},
+                "south": {"uv": [2, 12, 6, 13.5], "texture": "#0"},
+                "west": {"uv": [8, 8.5, 14, 10], "texture": "#0"},
+                "down": {"uv": [8, 10, 12, 16], "texture": "#0"}
+            }
+        }
+    ]
+}

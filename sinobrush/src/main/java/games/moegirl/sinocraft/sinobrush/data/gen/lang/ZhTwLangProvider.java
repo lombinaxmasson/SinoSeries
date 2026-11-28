@@ -1,6 +1,7 @@
 package games.moegirl.sinocraft.sinobrush.data.gen.lang;
 
 import games.moegirl.sinocraft.sinobrush.SBRConstants;
+import games.moegirl.sinocraft.sinobrush.block.SBRBlocks;
 import games.moegirl.sinocraft.sinobrush.data.gen.tag.SBRItemTags;
 import games.moegirl.sinocraft.sinobrush.item.SBRItems;
 import games.moegirl.sinocraft.sinobrush.stat.SBRStats;
@@ -15,6 +16,7 @@ public class ZhTwLangProvider extends AbstractLanguageProvider {
 
     @Override
     public void generateData(LanguageProviderDelegateBase delegate) {
+        delegate.addBlock(SBRBlocks.WRITING_DESK, "書桌");
         delegate.addItem(SBRItems.FAN, "展開的摺扇");
         delegate.addItem(SBRItems.FOLDED_FAN, "摺扇");
         delegate.addItem(SBRItems.XUAN_PAPER, "宣紙");
@@ -58,6 +60,10 @@ public class ZhTwLangProvider extends AbstractLanguageProvider {
         delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_NO_PAPER, "落款失敗：找不到宣紙");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_OUTPUT_OCCUPIED, "落款失敗：請取走之前的作品");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_NO_BRUSH_ON_HAND, "落款失敗：不用筆畫畫，你是怎麼做到的？");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_FIT_VIEW, "全幅");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_VIEW_CONTROLS, "Ctrl + 滑鼠滾輪縮放，按住滾輪拖曳平移，按一下恢復整幅。");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT, "鋪四張同規格、同色的宣紙，單張最大 64 × 64。");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER, "落款失敗。請鋪四張同規格、同色的宣紙（單張最大 64 × 64），並使用相應尺寸的畫布。");
 
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_NAME, "丹青描繪浮生，雲墨書盡芳華");
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_DESC, "歡迎遊玩《華夏雲墨》");

@@ -1,6 +1,7 @@
 package games.moegirl.sinocraft.sinobrush;
 
 import com.mojang.logging.LogUtils;
+import games.moegirl.sinocraft.sinobrush.block.SBRBlocks;
 import games.moegirl.sinocraft.sinobrush.data.gen.SBRDataGen;
 import games.moegirl.sinocraft.sinobrush.gui.SBRMenu;
 import games.moegirl.sinocraft.sinobrush.handler.CraftingHandlers;
@@ -19,6 +20,7 @@ public class SinoBrush {
         LOGGER.info("SinoBrush ver {}, build at {}", SBRVersion.VERSION, SBRVersion.BUILD_TIME.toString());
 
         SBRDataComponents.register();
+        SBRBlocks.register();
         SBRItems.register();
         SBRMenu.register();
         SBRNetworks.register();

@@ -79,6 +79,10 @@ public class SBRConstants {
         public static final String GUI_BRUSH_SAVE_FAILED_NO_PAPER = "sinobrush.gui.brush.save_failed_no_paper";
         public static final String GUI_BRUSH_SAVE_FAILED_OUTPUT_OCCUPIED = "sinobrush.gui.brush.save_failed_output_occupied";
         public static final String GUI_BRUSH_SAVE_FAILED_NO_BRUSH_ON_HAND = "sinobrush.gui.brush.save_failed_no_brush_on_hand";
+        public static final String GUI_BRUSH_FIT_VIEW = "sinobrush.gui.brush.fit_view";
+        public static final String GUI_BRUSH_VIEW_CONTROLS = "sinobrush.gui.brush.view_controls";
+        public static final String GUI_BRUSH_DESK_PAPER_HINT = "sinobrush.gui.brush.desk_paper_hint";
+        public static final String GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER = "sinobrush.gui.brush.save_failed_invalid_desk_paper";
 
         public static final String ADVANCEMENT_ROOT_NAME = "sinobrush.advancement.root.name";
         public static final String ADVANCEMENT_ROOT_DESC = "sinobrush.advancement.root.desc";

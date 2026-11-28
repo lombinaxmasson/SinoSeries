@@ -1,0 +1,57 @@
+{
+    "parent": "minecraft:block/block",
+    "texture_size": [64, 64],
+    "textures": {
+        "0": "sinobrush:block/writing_desk_double",
+        "particle": "minecraft:block/dark_oak_planks"
+    },
+    "elements": [
+        {
+            "name": "Desktop",
+            "from": [0, 13, 0],
+            "to": [16, 16, 16],
+            "faces": {
+                "north": {"uv": [4, 8, 8, 8.75], "texture": "#0", "cullface": "north"},
+                "south": {"uv": [0, 8, 4, 8.75], "texture": "#0", "cullface": "south"},
+                "west": {"uv": [8.5, 6, 12.5, 6.75], "texture": "#0", "cullface": "west"},
+                "up": {"uv": [0, 0, 4, 4], "texture": "#0", "cullface": "up"},
+                "down": {"uv": [0, 4, 4, 8], "texture": "#0"}
+            }
+        },
+        {
+            "name": "Front leg",
+            "from": [2, 0, 2],
+            "to": [4, 13, 4],
+            "faces": {
+                "north": {"uv": [8.5, 0, 9, 3.25], "texture": "#0"},
+                "east": {"uv": [9, 0, 9.5, 3.25], "texture": "#0"},
+                "south": {"uv": [8.5, 0, 9, 3.25], "texture": "#0"},
+                "west": {"uv": [9, 0, 9.5, 3.25], "texture": "#0"},
+                "down": {"uv": [9.75, 0, 10.25, 0.5], "texture": "#0", "cullface": "down"}
+            }
+        },
+        {
+            "name": "Back leg",
+            "from": [2, 0, 12],
+            "to": [4, 13, 14],
+            "faces": {
+                "north": {"uv": [8.5, 0, 9, 3.25], "texture": "#0"},
+                "east": {"uv": [9, 0, 9.5, 3.25], "texture": "#0"},
+                "south": {"uv": [8.5, 0, 9, 3.25], "texture": "#0"},
+                "west": {"uv": [9, 0, 9.5, 3.25], "texture": "#0"},
+                "down": {"uv": [9.75, 0, 10.25, 0.5], "texture": "#0", "cullface": "down"}
+            }
+        },
+        {
+            "name": "Drawer body",
+            "from": [4, 10, 2],
+            "to": [16, 13, 14],
+            "faces": {
+                "north": {"uv": [3, 9.25, 6, 10], "texture": "#0"},
+                "south": {"uv": [0, 10.5, 3, 11.25], "texture": "#0"},
+                "west": {"uv": [8.5, 4.5, 11.5, 5.25], "texture": "#0"},
+                "down": {"uv": [0, 11.75, 3, 14.75], "texture": "#0"}
+            }
+        }
+    ]
+}

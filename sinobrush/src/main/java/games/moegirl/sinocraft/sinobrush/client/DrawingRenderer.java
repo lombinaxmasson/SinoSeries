@@ -9,6 +9,7 @@ import games.moegirl.sinocraft.sinobrush.item.component.Drawing;
 import games.moegirl.sinocraft.sinobrush.utility.ColorHelper;
 import games.moegirl.sinocraft.sinocore.utility.GLSwitcher;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -16,32 +17,38 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ItemFrame;
 
 public class DrawingRenderer {
-    public static void renderInGui(GuiGraphics guiGraphics, int x, int y, int width, int height,
-                                   MutableDrawing drawing, float partialTick) {
-        guiGraphics.fill(x, y, x + width, y + height, ColorHelper.rgbToARGB(drawing.getPaperColor()));
+    public static void renderInGui(GuiGraphics guiGraphics, ScreenRectangle viewport,
+                                   double offsetX, double offsetY, double zoom, MutableDrawing drawing,
+                                   int paperGridSize) {
+        double x = viewport.left() + offsetX;
+        double y = viewport.top() + offsetY;
+        int width = drawing.getWidth();
+        int height = drawing.getHeight();
+        double pixelWidth = getGuiPixelSize(viewport.width(), width, zoom);
+        double pixelHeight = getGuiPixelSize(viewport.height(), height, zoom);
+        int firstColumn = Math.max(0, (int) Math.floor(-offsetX / pixelWidth));
+        int lastColumn = Math.min(width, (int) Math.ceil((viewport.width() - offsetX) / pixelWidth));
+        int firstRow = Math.max(0, (int) Math.floor(-offsetY / pixelHeight));
+        int lastRow = Math.min(height, (int) Math.ceil((viewport.height() - offsetY) / pixelHeight));
 
-        if (drawing.isEmpty()) {
-            return;
-        }
+        guiGraphics.enableScissor(viewport.left(), viewport.top(), viewport.right(), viewport.bottom());
+        try {
+            guiGraphics.fill(viewport.left(), viewport.top(), viewport.right(), viewport.bottom(),
+                    ColorHelper.rgbToARGB(drawing.getPaperColor()));
 
-        var pixelWidth = drawing.getWidth();
-        var pixelHeight = drawing.getHeight();
-        var pW = getGuiPixelSize(width, pixelWidth);
-        var pH = getGuiPixelSize(height, pixelHeight);
-        var inkColor = drawing.getInkColor();
-        var matrix = guiGraphics.pose().last().pose();
-        try (var ignored = GLSwitcher.blend().enable()) {
+            var matrix = guiGraphics.pose().last().pose();
             var buffer = guiGraphics.bufferSource().getBuffer(RenderType.guiOverlay());
-            for (var i = 0; i < pixelWidth; i++) {
-                var minX = (float) (x + i * pW);
-                var maxX = (float) (x + (i + 1) * pW);
-                for (var j = 0; j < pixelHeight; j++) {
+            int inkColor = drawing.getInkColor();
+            for (int i = firstColumn; i < lastColumn; i++) {
+                float minX = (float) (x + i * pixelWidth);
+                float maxX = (float) (x + (i + 1) * pixelWidth);
+                for (int j = firstRow; j < lastRow; j++) {
                     var ink = drawing.getPixel(i, j);
                     if (ink == 0) {
                         continue;
                     }
-                    var minY = (float) (y + j * pH);
-                    var maxY = (float) (y + (j + 1) * pH);
+                    float minY = (float) (y + j * pixelHeight);
+                    float maxY = (float) (y + (j + 1) * pixelHeight);
                     var color = ColorHelper.pixelColorToARGB(ink, inkColor);
                     buffer.addVertex(matrix, minX, minY, 0).setColor(color);
                     buffer.addVertex(matrix, minX, maxY, 0).setColor(color);
@@ -50,11 +57,25 @@ public class DrawingRenderer {
                 }
             }
             guiGraphics.flush();
+
+            for (int i = 1; i < paperGridSize; i++) {
+                int seamX = (int) Math.round(x + i * width * pixelWidth / paperGridSize);
+                int seamY = (int) Math.round(y + i * height * pixelHeight / paperGridSize);
+                int seamColor = 0x30504840;
+                if (seamX > viewport.left() && seamX < viewport.right()) {
+                    guiGraphics.fill(seamX, viewport.top(), seamX + 1, viewport.bottom(), seamColor);
+                }
+                if (seamY > viewport.top() && seamY < viewport.bottom()) {
+                    guiGraphics.fill(viewport.left(), seamY, viewport.right(), seamY + 1, seamColor);
+                }
+            }
+        } finally {
+            guiGraphics.disableScissor();
         }
     }
 
-    public static double getGuiPixelSize(int guiSize, int pixelCount) {
-        return guiSize / (double) Math.max(1, pixelCount);
+    public static double getGuiPixelSize(int guiSize, int pixelCount, double zoom) {
+        return guiSize * zoom / pixelCount;
     }
 
     private static final float HANDHELD_PAPER_SIZE = 16;
