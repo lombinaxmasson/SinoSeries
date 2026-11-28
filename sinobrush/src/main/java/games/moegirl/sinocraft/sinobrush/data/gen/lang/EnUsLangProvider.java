@@ -62,8 +62,8 @@ public class EnUsLangProvider extends AbstractLanguageProvider {
         delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_NO_BRUSH_ON_HAND, "Sign failed: Why you want write without a writing brush?");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_FIT_VIEW, "Fit");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_VIEW_CONTROLS, "Ctrl + scroll to zoom. Drag with the middle mouse button to pan. Click to fit the whole drawing.");
-        delegate.add(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT, "Lay out four Xuan papers of the same size and color. Each sheet can be up to 64 × 64.");
-        delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER, "Signing failed. Use four matching sheets up to 64 × 64 and a canvas that fits them.");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT, "Use one sheet, two side by side or stacked vertically, or all four slots. Sheets must match and the canvas can be up to 128 pixels on each side.");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER, "Signing failed. Lay out matching sheets in a filled rectangle up to 128 pixels on each side, and fit the drawing on the paper.");
 
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_NAME, "SinoBrush");
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_DESC, "Painting Lives by Brush, Writing Elegance in Ink.");

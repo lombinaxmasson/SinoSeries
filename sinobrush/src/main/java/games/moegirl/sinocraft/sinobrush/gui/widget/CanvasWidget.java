@@ -4,7 +4,6 @@ import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinobrush.client.BrushStroke;
 import games.moegirl.sinocraft.sinobrush.client.DrawingRenderer;
 import games.moegirl.sinocraft.sinobrush.drawing.MutableDrawing;
-import games.moegirl.sinocraft.sinobrush.gui.menu.BrushMenu;
 import games.moegirl.sinocraft.sinobrush.gui.screen.BrushScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,6 +31,8 @@ public class CanvasWidget extends AbstractWidget {
     private double zoom = 1;
     private double offsetX;
     private double offsetY;
+    private int paperColumns = 1;
+    private int paperRows = 1;
 
     public CanvasWidget(BrushScreen screen, int x, int y, int width, int height) {
         super(x, y, width, height, Component.empty());
@@ -47,6 +48,18 @@ public class CanvasWidget extends AbstractWidget {
     public void setDrawing(MutableDrawing drawing) {
         cancelStroke();
         this.drawing = drawing;
+        moveView(offsetX, offsetY);
+    }
+
+    public void resizeDrawing(int width, int height) {
+        cancelStroke();
+        drawing.resize(width, height);
+        moveView(offsetX, offsetY);
+    }
+
+    public void setPaperGrid(int columns, int rows) {
+        paperColumns = columns;
+        paperRows = rows;
     }
 
     public void restoreView(CanvasWidget previous) {
@@ -62,8 +75,8 @@ public class CanvasWidget extends AbstractWidget {
         }
 
         cancelStroke();
-        double localX = mouseX - getX();
-        double localY = mouseY - getY();
+        double localX = mouseX - getX() - getWidth() / 2.0;
+        double localY = mouseY - getY() - getHeight() / 2.0;
         double ratio = newZoom / zoom;
         zoom = newZoom;
         moveView(localX - (localX - offsetX) * ratio, localY - (localY - offsetY) * ratio);
@@ -76,8 +89,11 @@ public class CanvasWidget extends AbstractWidget {
     }
 
     private void moveView(double x, double y) {
-        offsetX = Math.clamp(x, getWidth() * (1 - zoom), 0);
-        offsetY = Math.clamp(y, getHeight() * (1 - zoom), 0);
+        double pixelSize = getPixelSize();
+        double limitX = Math.max(0, (drawing.getWidth() * pixelSize - getWidth()) / 2);
+        double limitY = Math.max(0, (drawing.getHeight() * pixelSize - getHeight()) / 2);
+        offsetX = Math.clamp(x, -limitX, limitX);
+        offsetY = Math.clamp(y, -limitY, limitY);
     }
 
     public boolean containsPoint(double mouseX, double mouseY) {
@@ -86,9 +102,9 @@ public class CanvasWidget extends AbstractWidget {
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        int paperGridSize = screen.getMenu().isWritingDesk() ? BrushMenu.DESK_PAPER_GRID_SIZE : 1;
+        double pixelSize = getPixelSize();
         DrawingRenderer.renderInGui(guiGraphics, new ScreenRectangle(getX(), getY(), getWidth(), getHeight()),
-                offsetX, offsetY, zoom, drawing, paperGridSize);
+                getPaperX(pixelSize), getPaperY(pixelSize), pixelSize, drawing, paperColumns, paperRows);
 
         if (!this.active) {
             guiGraphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), FastColor.ARGB32.color(64, 200, 200, 200));
@@ -111,7 +127,10 @@ public class CanvasWidget extends AbstractWidget {
             return true;
         }
 
-        if (!active || capturesButton(GLFW.GLFW_MOUSE_BUTTON_MIDDLE)) {
+        double canvasX = getCanvasX(mouseX);
+        double canvasY = getCanvasY(mouseY);
+        if (!active || capturesButton(GLFW.GLFW_MOUSE_BUTTON_MIDDLE)
+                || canvasX < 0 || canvasX >= drawing.getWidth() || canvasY < 0 || canvasY >= drawing.getHeight()) {
             return false;
         }
 
@@ -129,7 +148,7 @@ public class CanvasWidget extends AbstractWidget {
         playDownSound(Minecraft.getInstance().getSoundManager());
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && Screen.hasAltDown()) {
             cancelStroke();
-            screen.selectColor(pickColor(mouseX, mouseY));
+            screen.selectColor(drawing.getPixel((int) canvasX, (int) canvasY));
             return true;
         }
 
@@ -215,15 +234,25 @@ public class CanvasWidget extends AbstractWidget {
         return 1;
     }
 
-    private byte pickColor(double mouseX, double mouseY) {
-        return drawing.getPixel((int) Math.floor(getCanvasX(mouseX)), (int) Math.floor(getCanvasY(mouseY)));
+    private double getPixelSize() {
+        return zoom * Math.min((double) getWidth() / drawing.getWidth(), (double) getHeight() / drawing.getHeight());
+    }
+
+    private double getPaperX(double pixelSize) {
+        return getX() + (getWidth() - drawing.getWidth() * pixelSize) / 2 + offsetX;
+    }
+
+    private double getPaperY(double pixelSize) {
+        return getY() + (getHeight() - drawing.getHeight() * pixelSize) / 2 + offsetY;
     }
 
     private double getCanvasX(double mouseX) {
-        return (mouseX - getX() - offsetX) / DrawingRenderer.getGuiPixelSize(getWidth(), drawing.getWidth(), zoom);
+        double pixelSize = getPixelSize();
+        return (mouseX - getPaperX(pixelSize)) / pixelSize;
     }
 
     private double getCanvasY(double mouseY) {
-        return (mouseY - getY() - offsetY) / DrawingRenderer.getGuiPixelSize(getHeight(), drawing.getHeight(), zoom);
+        double pixelSize = getPixelSize();
+        return (mouseY - getPaperY(pixelSize)) / pixelSize;
     }
 }

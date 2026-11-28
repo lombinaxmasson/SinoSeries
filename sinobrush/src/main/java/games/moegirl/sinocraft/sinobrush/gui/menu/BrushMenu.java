@@ -21,6 +21,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.IntFunction;
 
 public class BrushMenu extends AbstractWidgetMenu {
 
@@ -87,33 +88,64 @@ public class BrushMenu extends AbstractWidgetMenu {
         return PAPER_SLOT + paperSlotCount;
     }
 
-    public boolean hasAllPaper() {
+    public boolean hasPaper() {
         for (int slot = PAPER_SLOT; slot < getDrawSlot(); slot++) {
-            if (!container.getItem(slot).is(SBRItems.XUAN_PAPER.get())) {
-                return false;
+            if (container.getItem(slot).is(SBRItems.XUAN_PAPER.get())) {
+                return true;
             }
         }
-        return true;
+        return false;
     }
 
     public @Nullable PaperLayout getPaperLayout() {
-        if (!hasAllPaper()) {
-            return null;
-        }
-        ItemStack first = container.getItem(PAPER_SLOT);
-        int sheetSize = XuanPaperItem.getDrawingSize(first);
-        int color = ColorHelper.getColor(first);
-        int size = isWritingDesk() ? sheetSize * DESK_PAPER_GRID_SIZE : sheetSize;
-        if (!SBRConstants.isValidDrawingLength(size)) {
-            return null;
-        }
-        for (int slot = PAPER_SLOT + 1; slot < getDrawSlot(); slot++) {
-            ItemStack paper = container.getItem(slot);
-            if (XuanPaperItem.getDrawingSize(paper) != sheetSize || ColorHelper.getColor(paper) != color) {
+        return getPaperLayout(index -> container.getItem(PAPER_SLOT + index));
+    }
+
+    private @Nullable PaperLayout getPaperLayout(IntFunction<ItemStack> paperAt) {
+        int gridSize = isWritingDesk() ? DESK_PAPER_GRID_SIZE : 1;
+        int sheetSize = 0;
+        int color = 0;
+        int count = 0;
+        int left = gridSize;
+        int top = gridSize;
+        int right = -1;
+        int bottom = -1;
+        for (int index = 0; index < paperSlotCount; index++) {
+            ItemStack paper = paperAt.apply(index);
+            if (paper.isEmpty()) {
+                continue;
+            }
+            if (!paper.is(SBRItems.XUAN_PAPER.get())) {
                 return null;
             }
+            int size = XuanPaperItem.getDrawingSize(paper);
+            int paperColor = ColorHelper.getColor(paper);
+            if (count == 0) {
+                sheetSize = size;
+                color = paperColor;
+            } else if (size != sheetSize || paperColor != color) {
+                return null;
+            }
+            int column = index % gridSize;
+            int row = index / gridSize;
+            left = Math.min(left, column);
+            top = Math.min(top, row);
+            right = Math.max(right, column);
+            bottom = Math.max(bottom, row);
+            count++;
         }
-        return new PaperLayout(size, color);
+
+        if (count == 0) {
+            return null;
+        }
+        int columns = right - left + 1;
+        int rows = bottom - top + 1;
+        int width = columns * sheetSize;
+        int height = rows * sheetSize;
+        if (count != columns * rows || !SBRConstants.isValidDrawingSize(width, height)) {
+            return null;
+        }
+        return new PaperLayout(width, height, color, columns, rows);
     }
 
     public void consumePaper() {
@@ -122,7 +154,10 @@ public class BrushMenu extends AbstractWidgetMenu {
         }
     }
 
-    public record PaperLayout(int size, int color) {
+    public record PaperLayout(int width, int height, int color, int columns, int rows) {
+        public boolean matchesSize(int width, int height) {
+            return this.width == width && this.height == height;
+        }
     }
 
     public @Nullable BrushProfile getBrushProfile() {
@@ -140,12 +175,7 @@ public class BrushMenu extends AbstractWidgetMenu {
                 changed = insertItemToContainer(stack, INK_SLOT);
             } else if (stack.is(SBRItems.XUAN_PAPER.get())) {
                 if (isWritingDesk()) {
-                    for (int paperSlot = PAPER_SLOT; paperSlot < getDrawSlot() && !stack.isEmpty(); paperSlot++) {
-                        if (container.getItem(paperSlot).isEmpty()) {
-                            container.setItem(paperSlot, stack.split(1));
-                            changed = true;
-                        }
-                    }
+                    changed = layOutPaper(stack);
                 } else {
                     changed = insertItemToContainer(stack, PAPER_SLOT);
                 }
@@ -161,6 +191,37 @@ public class BrushMenu extends AbstractWidgetMenu {
         slot.setChanged();
         slot.onTake(player, stack);
         return stack;
+    }
+
+    private boolean layOutPaper(ItemStack stack) {
+        int emptySlots = 0;
+        for (int index = 0; index < paperSlotCount; index++) {
+            if (container.getItem(PAPER_SLOT + index).isEmpty()) {
+                emptySlots |= 1 << index;
+            }
+        }
+
+        int bestLayout = 0;
+        int bestCount = 0;
+        // Move as many matching sheets as will form a complete rectangle.
+        for (int mask = 1; mask < 1 << paperSlotCount; mask++) {
+            int count = Integer.bitCount(mask);
+            if ((mask & emptySlots) != mask || count <= bestCount || count > stack.getCount()) {
+                continue;
+            }
+            int candidate = mask;
+            if (getPaperLayout(index -> (candidate & (1 << index)) != 0
+                    ? stack : container.getItem(PAPER_SLOT + index)) != null) {
+                bestLayout = mask;
+                bestCount = count;
+            }
+        }
+        for (int index = 0; index < paperSlotCount; index++) {
+            if ((bestLayout & (1 << index)) != 0) {
+                container.setItem(PAPER_SLOT + index, stack.split(1));
+            }
+        }
+        return bestCount > 0;
     }
 
     private boolean insertItemToContainer(ItemStack stack, int slot) {

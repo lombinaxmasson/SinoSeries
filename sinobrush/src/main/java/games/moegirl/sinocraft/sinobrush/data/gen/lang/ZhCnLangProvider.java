@@ -62,8 +62,8 @@ public class ZhCnLangProvider extends AbstractLanguageProvider {
         delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_NO_BRUSH_ON_HAND, "落款失败：不用笔画画，你是怎么做到的？");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_FIT_VIEW, "全幅");
         delegate.add(SBRConstants.Translation.GUI_BRUSH_VIEW_CONTROLS, "Ctrl + 滚轮缩放，按住滚轮拖动平移，点击恢复整幅。");
-        delegate.add(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT, "铺四张同规格、同色的宣纸，单张最大 64 × 64。");
-        delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER, "落款失败。请铺四张同规格、同色的宣纸（单张最大 64 × 64），并使用相应尺寸的画布。");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_DESK_PAPER_HINT, "可铺单张、两张横拼或竖拼，也可铺满四格。宣纸须同规格、同色，拼成后每边最多 128 像素。");
+        delegate.add(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER, "落款失败。请将同规格、同色的宣纸铺成矩形（每边最多 128 像素），并让画稿完整落在纸面内。");
 
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_NAME, "华夏云墨");
         delegate.add(SBRConstants.Translation.ADVANCEMENT_ROOT_DESC, "丹青描绘浮生，云墨书尽芳华");

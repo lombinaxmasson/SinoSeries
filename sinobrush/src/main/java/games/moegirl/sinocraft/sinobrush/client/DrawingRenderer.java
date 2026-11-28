@@ -3,6 +3,7 @@ package games.moegirl.sinocraft.sinobrush.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import games.moegirl.sinocraft.sinobrush.SBRConstants;
 import games.moegirl.sinocraft.sinobrush.SinoBrush;
 import games.moegirl.sinocraft.sinobrush.drawing.MutableDrawing;
 import games.moegirl.sinocraft.sinobrush.item.component.Drawing;
@@ -15,67 +16,64 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import org.joml.Matrix4f;
 
 public class DrawingRenderer {
     public static void renderInGui(GuiGraphics guiGraphics, ScreenRectangle viewport,
-                                   double offsetX, double offsetY, double zoom, MutableDrawing drawing,
-                                   int paperGridSize) {
-        double x = viewport.left() + offsetX;
-        double y = viewport.top() + offsetY;
+                                   double x, double y, double pixelSize, MutableDrawing drawing,
+                                   int paperColumns, int paperRows) {
         int width = drawing.getWidth();
         int height = drawing.getHeight();
-        double pixelWidth = getGuiPixelSize(viewport.width(), width, zoom);
-        double pixelHeight = getGuiPixelSize(viewport.height(), height, zoom);
-        int firstColumn = Math.max(0, (int) Math.floor(-offsetX / pixelWidth));
-        int lastColumn = Math.min(width, (int) Math.ceil((viewport.width() - offsetX) / pixelWidth));
-        int firstRow = Math.max(0, (int) Math.floor(-offsetY / pixelHeight));
-        int lastRow = Math.min(height, (int) Math.ceil((viewport.height() - offsetY) / pixelHeight));
+        double paperWidth = width * pixelSize;
+        double paperHeight = height * pixelSize;
+        int firstColumn = Math.max(0, (int) Math.floor((viewport.left() - x) / pixelSize));
+        int lastColumn = Math.min(width, (int) Math.ceil((viewport.right() - x) / pixelSize));
+        int firstRow = Math.max(0, (int) Math.floor((viewport.top() - y) / pixelSize));
+        int lastRow = Math.min(height, (int) Math.ceil((viewport.bottom() - y) / pixelSize));
+        int[] colors = ColorHelper.getPaperPalette(drawing.getPaperColor(), drawing.getInkColor());
 
         guiGraphics.enableScissor(viewport.left(), viewport.top(), viewport.right(), viewport.bottom());
         try {
-            guiGraphics.fill(viewport.left(), viewport.top(), viewport.right(), viewport.bottom(),
-                    ColorHelper.rgbToARGB(drawing.getPaperColor()));
-
             var matrix = guiGraphics.pose().last().pose();
             var buffer = guiGraphics.bufferSource().getBuffer(RenderType.guiOverlay());
-            int inkColor = drawing.getInkColor();
+            if (paperWidth < viewport.width() || paperHeight < viewport.height()) {
+                fillGuiRect(buffer, matrix, viewport.left(), viewport.top(), viewport.right(), viewport.bottom(), 0xFF776F64);
+            }
+            fillGuiRect(buffer, matrix, x, y, x + paperWidth, y + paperHeight, colors[0]);
             for (int i = firstColumn; i < lastColumn; i++) {
-                float minX = (float) (x + i * pixelWidth);
-                float maxX = (float) (x + (i + 1) * pixelWidth);
+                double minX = x + i * pixelSize;
+                double maxX = x + (i + 1) * pixelSize;
                 for (int j = firstRow; j < lastRow; j++) {
                     var ink = drawing.getPixel(i, j);
                     if (ink == 0) {
                         continue;
                     }
-                    float minY = (float) (y + j * pixelHeight);
-                    float maxY = (float) (y + (j + 1) * pixelHeight);
-                    var color = ColorHelper.pixelColorToARGB(ink, inkColor);
-                    buffer.addVertex(matrix, minX, minY, 0).setColor(color);
-                    buffer.addVertex(matrix, minX, maxY, 0).setColor(color);
-                    buffer.addVertex(matrix, maxX, maxY, 0).setColor(color);
-                    buffer.addVertex(matrix, maxX, minY, 0).setColor(color);
+                    double minY = y + j * pixelSize;
+                    double maxY = y + (j + 1) * pixelSize;
+                    fillGuiRect(buffer, matrix, minX, minY, maxX, maxY, colors[ink]);
                 }
+            }
+            int seamColor = 0x30504840;
+            for (int column = 1; column < paperColumns; column++) {
+                double seamX = x + column * paperWidth / paperColumns;
+                fillGuiRect(buffer, matrix, seamX - 0.5, y, seamX + 0.5, y + paperHeight, seamColor);
+            }
+            for (int row = 1; row < paperRows; row++) {
+                double seamY = y + row * paperHeight / paperRows;
+                fillGuiRect(buffer, matrix, x, seamY - 0.5, x + paperWidth, seamY + 0.5, seamColor);
             }
             guiGraphics.flush();
-
-            for (int i = 1; i < paperGridSize; i++) {
-                int seamX = (int) Math.round(x + i * width * pixelWidth / paperGridSize);
-                int seamY = (int) Math.round(y + i * height * pixelHeight / paperGridSize);
-                int seamColor = 0x30504840;
-                if (seamX > viewport.left() && seamX < viewport.right()) {
-                    guiGraphics.fill(seamX, viewport.top(), seamX + 1, viewport.bottom(), seamColor);
-                }
-                if (seamY > viewport.top() && seamY < viewport.bottom()) {
-                    guiGraphics.fill(viewport.left(), seamY, viewport.right(), seamY + 1, seamColor);
-                }
-            }
         } finally {
             guiGraphics.disableScissor();
         }
     }
 
-    public static double getGuiPixelSize(int guiSize, int pixelCount, double zoom) {
-        return guiSize * zoom / pixelCount;
+    private static void fillGuiRect(VertexConsumer buffer, Matrix4f matrix, double minX, double minY,
+                                    double maxX, double maxY, int color) {
+        buffer.addVertex(matrix, (float) minX, (float) minY, 0).setColor(color);
+        buffer.addVertex(matrix, (float) minX, (float) maxY, 0).setColor(color);
+        buffer.addVertex(matrix, (float) maxX, (float) maxY, 0).setColor(color);
+        buffer.addVertex(matrix, (float) maxX, (float) minY, 0).setColor(color);
     }
 
     private static final float HANDHELD_PAPER_SIZE = 16;
@@ -90,7 +88,7 @@ public class DrawingRenderer {
         poseStack.scale(0.0625F, 0.0625F, 0.0078125F);
         // Todo: qyl27: handheld background texture.
 //            blitHandheldBackground(poseStack, buffer, 0, 0, drawing.getWidth(), drawing.getHeight(), combinedLight);
-        render(poseStack, bufferSource, combinedLight, HANDHELD_PAPER_SIZE, HANDHELD_PAPER_SIZE, 0.01F, 0, drawing);
+        render(poseStack, bufferSource, combinedLight, HANDHELD_PAPER_SIZE, HANDHELD_PAPER_SIZE, 0.01F, drawing);
         poseStack.popPose();
     }
 
@@ -104,7 +102,7 @@ public class DrawingRenderer {
         poseStack.translate(-64.0F, -64.0F, 0.0F);
         poseStack.translate(0.0F, 0.0F, -1.0F);
         var light = getLightVal(frame, 15728850, combinedLight);
-        render(poseStack, bufferSource, light, 128, 128, -0.01F, -0.02F, drawing);
+        render(poseStack, bufferSource, light, 128, 128, -0.01F, drawing);
         poseStack.popPose();
     }
 
@@ -113,22 +111,33 @@ public class DrawingRenderer {
     }
 
     private static void render(PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight,
-                               float width, float height, float backZ, float foreZ, Drawing drawing) {
-        var pW = width / Math.max(1, drawing.width());
-        var pH = height / Math.max(1, drawing.height());
+                               float width, float height, float z, Drawing drawing) {
+        int[] colors = ColorHelper.getPaperPalette(drawing.paperColor(), drawing.inkColor());
 
         var buffer = bufferSource.getBuffer(RenderType.textBackground());
         try (var ignored1 = GLSwitcher.blend().enable(); var ignored2 = GLSwitcher.depth().enable()) {
-            fillRect(poseStack, buffer, 0, 0, width, height, backZ,
-                    ColorHelper.rgbToARGB(drawing.paperColor()), combinedLight);
-            if (!drawing.isEmpty()) {
-                for (var i = 0; i < drawing.width(); i++) {
-                    for (var j = 0; j < drawing.height(); j++) {
-                        var pX = i * pW;
-                        var pY = j * pH;
-                        var color = ColorHelper.pixelColorToARGB(drawing.getPixel(i, j), drawing.inkColor());
-                        fillRect(poseStack, buffer, pX, pY, pX + pW, pY + pH, foreZ, color, combinedLight);
-                    }
+            if (drawing.isEmpty()) {
+                fillRect(poseStack, buffer, 0, 0, width, height, z, colors[0], combinedLight);
+                return;
+            }
+            float pixelSize = Math.min(width / drawing.width(), height / drawing.height());
+            float left = Math.max(0, (width - drawing.width() * pixelSize) / 2);
+            float top = Math.max(0, (height - drawing.height() * pixelSize) / 2);
+            if (left > 0) {
+                fillRect(poseStack, buffer, 0, 0, left, height, z, colors[0], combinedLight);
+                fillRect(poseStack, buffer, width - left, 0, width, height, z, colors[0], combinedLight);
+            }
+            if (top > 0) {
+                fillRect(poseStack, buffer, left, 0, width - left, top, z, colors[0], combinedLight);
+                fillRect(poseStack, buffer, left, height - top, width - left, height, z, colors[0], combinedLight);
+            }
+            for (int i = 0; i < drawing.width(); i++) {
+                float minX = left + i * pixelSize;
+                float maxX = left + (i + 1) * pixelSize;
+                for (int j = 0; j < drawing.height(); j++) {
+                    int ink = Math.clamp(drawing.getPixel(i, j), SBRConstants.DRAWING_COLOR_MIN, SBRConstants.DRAWING_COLOR_MAX);
+                    fillRect(poseStack, buffer, minX, top + j * pixelSize, maxX, top + (j + 1) * pixelSize,
+                            z, colors[ink], combinedLight);
                 }
             }
         }

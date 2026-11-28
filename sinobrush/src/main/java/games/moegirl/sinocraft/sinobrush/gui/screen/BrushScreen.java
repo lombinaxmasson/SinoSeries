@@ -29,9 +29,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.ContainerListener;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.File;
@@ -181,8 +183,11 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
         super.onClose();
     }
 
-    private void updateCanvas() {
-        canvas.active = isCanvasDrawable();
+    private void updateCanvas(@Nullable BrushMenu.PaperLayout paper) {
+        var drawing = canvas.getDrawing();
+        boolean fitsPaper = paper != null && paper.matchesSize(drawing.getWidth(), drawing.getHeight());
+        canvas.setPaperGrid(fitsPaper ? paper.columns() : 1, fitsPaper ? paper.rows() : 1);
+        canvas.active = !isSaving && fitsPaper && menu.isDrawable();
         if (!canvas.active) {
             canvas.cancelStroke();
         }
@@ -201,33 +206,50 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
 
         var paper = menu.getPaperLayout();
         if (paper != null) {
-            int size = paper.size();
-            int color = paper.color();
-            if (drawing.getWidth() != size || drawing.getHeight() != size || drawing.getPaperColor() != color) {
+            if (!paper.matchesSize(drawing.getWidth(), drawing.getHeight())
+                    && (!menu.isWritingDesk() || !hasInkOutside(drawing, paper))) {
+                canvas.resizeDrawing(paper.width(), paper.height());
+            }
+            if (drawing.getPaperColor() != paper.color()) {
                 canvas.cancelStroke();
-                drawing.resize(size, size);
-                drawing.setPaperColor(color);
+                drawing.setPaperColor(paper.color());
             }
         }
 
-        updateCanvas();
+        updateCanvas(paper);
+    }
+
+    private static boolean hasInkOutside(MutableDrawing drawing, BrushMenu.PaperLayout paper) {
+        for (int x = 0; x < drawing.getWidth(); x++) {
+            int firstOutsideRow = x < paper.width() ? paper.height() : 0;
+            for (int y = firstOutsideRow; y < drawing.getHeight(); y++) {
+                if (drawing.getPixel(x, y) != 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public int getSelectedColor() {
         return selectedColor;
     }
 
-    private boolean isCanvasDrawable() {
-        return !isSaving && menu.isDrawable();
-    }
-
     private void clearCanvas(Button button) {
         canvas.cancelStroke();
         canvas.getDrawing().clear();
+        updateCanvasMaterials();
     }
 
     private void saveCanvas(Button button) {
         var drawing = canvas.getDrawing();
+        if (menu.isWritingDesk() && menu.hasPaper()) {
+            var paper = menu.getPaperLayout();
+            if (paper == null || !paper.matchesSize(drawing.getWidth(), drawing.getHeight())) {
+                sendMessage(Component.translatable(SBRConstants.Translation.GUI_BRUSH_SAVE_FAILED_INVALID_DESK_PAPER), false);
+                return;
+            }
+        }
         String name = title.getValue();
         drawing.setTitle(name);
         var packet = new C2SSaveDrawPacket(name, drawing.getWidth(), drawing.getHeight(), drawing.getPixels().clone());
@@ -286,15 +308,19 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
 
     private void saveDrawFile(Path file) {
         var drawing = canvas.getDrawing();
-        var nativeImage = new NativeImage(drawing.getWidth(), drawing.getHeight(), false);
-        nativeImage.fillRect(0, 0, drawing.getWidth(), drawing.getHeight(), drawing.getPaperColor());
-        for (var i = 0; i < drawing.getWidth(); i++) {
-            for (var j = 0; j < drawing.getHeight(); j++) {
-                nativeImage.setPixelRGBA(i, j, ColorHelper.pixelColorToARGB(drawing.getPixel(i, j), drawing.getInkColor()));
-            }
+        int width = drawing.getWidth();
+        int height = drawing.getHeight();
+        int[] colors = ColorHelper.getPaperPalette(drawing.getPaperColor(), drawing.getInkColor());
+        for (int ink = 0; ink < colors.length; ink++) {
+            colors[ink] = FastColor.ABGR32.fromArgb32(colors[ink]);
         }
-        try (nativeImage) {
-            nativeImage.writeToFile(file);
+        try (var image = new NativeImage(width, height, false)) {
+            for (int x = 0; x < width; x++) {
+                for (int y = 0; y < height; y++) {
+                    image.setPixelRGBA(x, y, colors[drawing.getPixel(x, y)]);
+                }
+            }
+            image.writeToFile(file);
         } catch (IOException ex) {
             throw new RuntimeException(ex);
         }
@@ -366,13 +392,13 @@ public class BrushScreen extends AbstractWidgetScreen<BrushMenu> {
     private void beginSaving() {
         isSaving = true;
         btnBrush.active = false;
-        updateCanvas();
+        updateCanvas(menu.getPaperLayout());
     }
 
     private void afterSaved() {
         isSaving = false;
         btnBrush.active = true;
-        updateCanvas();
+        updateCanvas(menu.getPaperLayout());
     }
 
     private void sendErrorMessage(String message) {

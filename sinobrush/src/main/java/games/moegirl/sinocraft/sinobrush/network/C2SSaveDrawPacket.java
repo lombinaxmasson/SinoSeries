@@ -75,9 +75,9 @@ public record C2SSaveDrawPacket(String title, int width, int height, byte[] pixe
             Container container = brushMenu.container;
             ItemStack inkSlot = container.getItem(BrushMenu.INK_SLOT);
             BrushMenu.PaperLayout paper = brushMenu.getPaperLayout();
-            if (!brushMenu.hasAllPaper()) {
+            if (!brushMenu.hasPaper()) {
                 NetworkManager.send(S2CDrawResultPacket.noPaper(), player);
-            } else if (paper == null || (brushMenu.isWritingDesk() && (width != paper.size() || height != paper.size()))) {
+            } else if (paper == null || (brushMenu.isWritingDesk() && !paper.matchesSize(width, height))) {
                 NetworkManager.send(S2CDrawResultPacket.invalidDeskPaper(), player);
             } else if (!inkSlot.is(SBRItems.INK_BOTTLE.get())) {
                 NetworkManager.send(S2CDrawResultPacket.noInk(), player);
@@ -90,7 +90,7 @@ public record C2SSaveDrawPacket(String title, int width, int height, byte[] pixe
                         player.getDisplayName(), Instant.now().getEpochSecond(), pixels, width, height,
                         paper.color(), ColorHelper.getColor(inkSlot));
 
-                drawing.resize(paper.size(), paper.size());
+                drawing.resize(paper.width(), paper.height());
                 ItemStack drawStack = new ItemStack(SBRItems.FILLED_XUAN_PAPER.get());
                 Drawing.set(drawStack, drawing.toImmutable());
 
