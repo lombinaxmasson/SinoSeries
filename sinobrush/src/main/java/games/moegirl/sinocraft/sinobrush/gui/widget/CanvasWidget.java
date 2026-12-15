@@ -154,7 +154,7 @@ public class CanvasWidget extends AbstractWidget {
 
         int color = button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? 0 : screen.getSelectedColor();
         stroke = new BrushStroke(drawing, profile, color);
-        sampleStroke(mouseX, mouseY);
+        sampleStroke(mouseX, mouseY, System.nanoTime());
         return true;
     }
 
@@ -167,7 +167,7 @@ public class CanvasWidget extends AbstractWidget {
         if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
             moveView(offsetX + dragX, offsetY + dragY);
         } else if (button == strokeButton && stroke != null) {
-            sampleStroke(mouseX, mouseY);
+            sampleStroke(mouseX, mouseY, System.nanoTime());
         }
         return true;
     }
@@ -181,8 +181,9 @@ public class CanvasWidget extends AbstractWidget {
         capturedButtons &= ~(1 << button);
         if (button == strokeButton) {
             if (stroke != null) {
-                sampleStroke(mouseX, mouseY);
-                stroke.finish();
+                long now = System.nanoTime();
+                sampleStroke(mouseX, mouseY, now);
+                stroke.finish(now);
                 cancelStroke();
             }
             strokeButton = -1;
@@ -205,8 +206,7 @@ public class CanvasWidget extends AbstractWidget {
         strokeInViewport = false;
     }
 
-    private void sampleStroke(double mouseX, double mouseY) {
-        long now = System.nanoTime();
+    private void sampleStroke(double mouseX, double mouseY, long now) {
         if (containsPoint(mouseX, mouseY)) {
             stroke.sample(getCanvasX(mouseX), getCanvasY(mouseY), now);
             lastStrokeX = mouseX;
